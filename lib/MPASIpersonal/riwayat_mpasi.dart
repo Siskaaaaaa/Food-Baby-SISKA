@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+import 'package:rekomendasimpasi/Home/home_page.dart';
+import 'package:rekomendasimpasi/MPASIpersonal/detail_mpasi_personal.dart';
+import 'package:rekomendasimpasi/services/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class RiwayatMPASI extends StatefulWidget {
+  const RiwayatMPASI({super.key});
+
+  @override
+  State<RiwayatMPASI> createState() => _RiwayatMPASIState();
+}
+
+class _RiwayatMPASIState extends State<RiwayatMPASI> {
+  List<Map<String, dynamic>> riwayat = [];
+  List<Map<String, dynamic>> filtered = [];
+
+  // 🔥 HARDCODE USER ID (sementara)
+  int? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    loadUser();
+  }
+
+// ================= LOAD DATA =================
+Future<void> loadRiwayat() async {
+  if (userId == null) {
+    print("USER ID NULL");
+    return;
+  }
+
+  final data = await ApiService.getRiwayatMpasi(userId!);
+
+  print("DATA RIWAYAT = $data");
+
+  if (!mounted) return;
+
+  setState(() {
+    riwayat = List<Map<String, dynamic>>.from(data);
+    filtered = riwayat;
+  });
+}
+
+Future<void> loadUser() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  userId = prefs.getInt("user_id");
+
+  print("USER ID = $userId");
+
+  if (userId != null) {
+    await loadRiwayat();
+  }
+}
+
+  // ================= SEARCH =================
+  void search(String query) {
+    setState(() {
+      filtered = riwayat.where((item) {
+        final title = (item["title"] ?? "").toString().toLowerCase();
+        return title.contains(query.toLowerCase());
+      }).toList();
+    });
+  }
+
+  // ================= DELETE =================
+  void confirmDeleteItem(int id) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text("Konfirmasi"),
+        content: const Text("Hapus menu ini?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Tidak"),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(context);
+
+              await ApiService.deleteRiwayatMpasi(id);
+              await loadRiwayat();
+            },
+            child: const Text("Ya"),
+          ),
+        ],
+      ),
+    );
+  }
+
+// ================= CLEAR ALL =================
+void confirmClearAll() {
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text("Konfirmasi"),
+      content: const Text("Hapus semua riwayat MPASI?"),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text("Tidak"),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            Navigator.pop(context);
+
+            if (userId == null) return;
+
+            await ApiService.clearRiwayatMpasi(userId!);
+            await loadRiwayat();
+          },
+          child: const Text("Ya"),
+        ),
+      ],
+    ),
+  );
+}
+  // ================= UI =================
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF91B4D0),
+
+      body: SafeArea(
+        child: Column(
+          children: [
+
+            // ================= HEADER =================
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back),
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(builder: (_) => const HomePage()),
+                      );
+                    },
+                  ),
+                  const Text(
+                    "Riwayat MPASI",
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.delete_forever, color: Colors.red),
+                    onPressed: confirmClearAll,
+                  ),
+                ],
+              ),
+            ),
+
+            // ================= BODY =================
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.all(15),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(25),
+                    topRight: Radius.circular(25),
+                  ),
+                ),
+                child: Column(
+                  children: [
+
+                    TextField(
+                      onChanged: search,
+                      decoration: InputDecoration(
+                        hintText: "Cari MPASI...",
+                        prefixIcon: const Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    Expanded(
+                      child: filtered.isEmpty
+                          ? const Center(child: Text("Belum ada riwayat MPASI"))
+                          : ListView.builder(
+                              itemCount: filtered.length,
+                              itemBuilder: (context, index) {
+                                final item = filtered[index];
+
+                                return Card(
+                                  child: ListTile(
+
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => DetailMPASIPersonal(
+                                            title: item["title"] ?? "",
+                                            image: item["image"] ?? "",
+                                            bahan: item["bahan"] ?? "",
+                                            caraMasak: item["caraMasak"] ?? "",
+                                            usia: item["usia"] ?? "",
+                                            nutrisi: item["nutrisi"] ?? "",
+                                            tekstur: item["tekstur"] ?? "",
+                                          ),
+                                        ),
+                                      );
+                                    },
+
+                                    leading: (item["image"] ?? "").isNotEmpty
+                                        ? Image.asset(
+                                            item["image"],
+                                            width: 60,
+                                            height: 60,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : const Icon(Icons.fastfood),
+
+                                    title: Text(item["title"] ?? ""),
+                                    subtitle: Text("Usia: ${item["usia"] ?? ""}"),
+
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.delete, color: Colors.red),
+                                      onPressed: () => confirmDeleteItem(item["id"]),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+      }
