@@ -49,34 +49,202 @@ Future<void> getDaftarBayi() async {
     print("ERROR: $e");
   }
 }
-  // ================== PILIH JUMLAH HARI ==================
-  Future<int?> pilihJumlahHari() async {
-    return showDialog<int>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Pilih Jumlah Hari"),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: 7,
-              itemBuilder: (context, index) {
-                int hari = index + 1;
-                return ListTile(
-                  title: Text("$hari Hari"),
-                  onTap: () {
-                    Navigator.pop(context, hari);
-                  },
-                );
-              },
+
+void showMessage(
+  String title,
+  String message, {
+  IconData icon = Icons.info_outline_rounded,
+  Color iconColor = const Color(0xFF5E7FA6),
+}) {
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: "",
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) {
+      return Center(
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 25),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: iconColor.withOpacity(.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 45,
+                    color: iconColor,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C435A),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF5E7FA6),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+    transitionBuilder: (_, animation, __, child) {
+      return ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+  // ================== PILIH JUMLAH HARI ==================
+Future<int?> pilihJumlahHari() async {
+  return showDialog<int>(
+    context: context,
+    builder: (context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
 
+              // Header
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 20),
+                color: const Color(0xFF5E7FA6),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.calendar_month,
+                      color: Colors.white,
+                      size: 40,
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      "Pilih Jumlah Hari",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              SizedBox(
+                height: 320,
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: 7,
+                  itemBuilder: (context, index) {
+                    final hari = index + 1;
+
+                    return ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: Color(0xFF5E7FA6),
+                        child: Icon(
+                          Icons.restaurant_menu,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                      ),
+                      title: Text("$hari Hari"),
+                      trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+                      onTap: () {
+                        Navigator.pop(context, hari);
+                      },
+                    );
+                  },
+                ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("Batal"),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
   // ================== INPUT BAHAN ==================
   Future<String?> inputBahan() async {
     TextEditingController bahanController = TextEditingController();
@@ -109,32 +277,109 @@ Future<void> getDaftarBayi() async {
     );
   }
 
-  Future<bool?> pilihModeBahan() async {
-    return showDialog<bool>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Pilih Metode Pencarian"),
-          content: const Text(
-            "Anda dapat mencari rekomendasi MPASI berdasarkan bahan yang tersedia atau langsung menggunakan data bayi.",
-          ),
-          actions: [
-            TextButton.icon(
-              onPressed: () => Navigator.pop(context, false),
-              icon: const Icon(Icons.restaurant_menu),
-              label: const Text("Tanpa Bahan"),
-            ),
-            ElevatedButton.icon(
-              onPressed: () => Navigator.pop(context, true),
-              icon: const Icon(Icons.shopping_basket),
-              label: const Text("Isi Bahan"),
-            ),
-          ],
-        );
-      },
-    );
-  }
+Future<bool?> pilihModeBahan() async {
+  return showDialog<bool>(
+    context: context,
+    builder: (context) {
+      return Dialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(25),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
 
+              // HEADER
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 22),
+                color: const Color(0xFF6C9DCB),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.restaurant_menu_rounded,
+                      color: Colors.white,
+                      size: 42,
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      "Metode Pencarian",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+
+                    const Text(
+                      "Pilih metode pencarian rekomendasi MPASI yang ingin digunakan.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: Colors.black54,
+                        height: 1.5,
+                      ),
+                    ),
+
+                    const SizedBox(height: 25),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        icon: const Icon(Icons.restaurant),
+                        label: const Text("Tanpa Bahan"),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.grey[700],
+                          side: const BorderSide(color: Colors.grey),
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () =>
+                            Navigator.pop(context, false),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        icon: const Icon(Icons.shopping_basket),
+                        label: const Text("Isi Bahan"),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF6C9DCB),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () =>
+                            Navigator.pop(context, true),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
   // ================== FUNCTION API ==================
 Future<List<Map<String, dynamic>>> getRekomendasiMPASI({
   required String nama,
@@ -183,38 +428,120 @@ Future<List<Map<String, dynamic>>> getRekomendasiMPASI({
 
 Future<Map<String, dynamic>?> pilihBayi() async {
   if (daftarBayi.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Data bayi belum tersedia"),
-      ),
-    );
+showMessage(
+  "Informasi",
+  "Data bayi belum tersedia.",
+  icon: Icons.child_care,
+  iconColor: Colors.orange,
+);
     return null;
   }
 
-  return showDialog<Map<String, dynamic>>(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: const Text("Pilih Bayi"),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: ListView.builder(
-            shrinkWrap: true,
-            itemCount: daftarBayi.length,
-            itemBuilder: (context, index) {
-              final bayi = daftarBayi[index];
+return showDialog<Map<String, dynamic>>(
+  context: context,
+  builder: (context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
 
-              return ListTile(
-                title: Text(bayi['nama'] ?? '-'),
-                subtitle: Text("${bayi['usia_bulan']} bulan"),
-                onTap: () => Navigator.pop(context, bayi),
-              );
-            },
-          ),
+            // HEADER
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              color: const Color(0xFF5E7FA6),
+              child: const Column(
+                children: [
+                  Icon(
+                    Icons.child_care,
+                    color: Colors.white,
+                    size: 42,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    "Pilih Bayi",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(
+              height: 300,
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: daftarBayi.length,
+                separatorBuilder: (_, __) =>
+                    const Divider(height: 1),
+                itemBuilder: (context, index) {
+                  final bayi = daftarBayi[index];
+
+                  return ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: Color(0xFF5E7FA6),
+                      child: Icon(
+                        Icons.child_friendly,
+                        color: Colors.white,
+                      ),
+                    ),
+                    title: Text(
+                      bayi['nama'] ?? '-',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      "${bayi['usia_bulan']} bulan",
+                    ),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios,
+                      size: 18,
+                      color: Colors.grey,
+                    ),
+                    onTap: () {
+                      Navigator.pop(context, bayi);
+                    },
+                  );
+                },
+              ),
+            ),
+
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.close),
+                  label: const Text("Batal"),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.grey[700],
+                    side: const BorderSide(color: Colors.grey),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+            ),
+          ],
         ),
-      );
-    },
-  );
+      ),
+    );
+  },
+);
 }
 
   // ================== UI ==================
@@ -311,11 +638,12 @@ Future<Map<String, dynamic>?> pilihBayi() async {
                       final hasilBahan = await inputBahan();
 
                       if (hasilBahan == null || hasilBahan.trim().isEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Bahan tidak boleh kosong"),
-                          ),
-                        );
+showMessage(
+  "Peringatan",
+  "Bahan tidak boleh kosong.",
+  icon: Icons.warning_amber_rounded,
+  iconColor: Colors.orange,
+);
                         return;
                       }
 
@@ -326,9 +654,34 @@ Future<Map<String, dynamic>?> pilihBayi() async {
                     showDialog(
                       context: context,
                       barrierDismissible: false,
-                      builder: (_) => const Center(
-                        child: CircularProgressIndicator(),
-                      ),
+                      builder: (_) => Dialog(
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(25),
+  ),
+  child: Padding(
+    padding: const EdgeInsets.all(25),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: const [
+
+        CircularProgressIndicator(
+          color: Color(0xFF5E7FA6),
+        ),
+
+        SizedBox(height: 20),
+
+        Text(
+          "Sedang mencari rekomendasi MPASI...",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+  ),
+)
                     );
 
                     List<Map<String, dynamic>> rekomendasi = [];
@@ -365,11 +718,12 @@ Future<Map<String, dynamic>?> pilihBayi() async {
                         ),
                       );
                     } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Tidak ada rekomendasi tersedia"),
-                        ),
-                      );
+                      showMessage(
+  "Tidak Ditemukan",
+  "Belum ada rekomendasi MPASI yang sesuai dengan data bayi.",
+  icon: Icons.search_off_rounded,
+  iconColor: Colors.redAccent,
+);
                     }
                   },
 

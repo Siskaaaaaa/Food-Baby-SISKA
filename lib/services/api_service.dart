@@ -1,16 +1,27 @@
 import 'package:http/http.dart' as http;
+import 'package:rekomendasimpasi/GrafikBayi/bayi_model.dart';
 import 'dart:convert';
-
 import 'package:rekomendasimpasi/GrafikBayi/grafik_model.dart';
 import 'package:rekomendasimpasi/ahli_gizi/Tampilan_artikel.dart';
 import 'dart:io';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.1.7:5000";
+  static const String baseUrl = "http://192.168.1.5:5000";
 
   // ================= AUTH =================
   static const String login = "$baseUrl/api/login";
   static const String register = "$baseUrl/api/register";
+  static const String verifyOtp = "$baseUrl/api/verify_otp"; // ✔ wajib ada /api
+  static const String googleLogin = "$baseUrl/api/google-login";
+  static const String forgotPassword =
+      "$baseUrl/api/forgot-password";
+
+  static const String verifyResetOtp =
+      "$baseUrl/api/verify-reset-otp";
+
+  static const String resetPassword =
+      "$baseUrl/api/reset-password";
+  
 
   // ================= BAYI =================
   static const String bayi = "$baseUrl/api/bayi";
@@ -97,6 +108,22 @@ static Future<List<GrafikModel>> fetchGrafik(int userId) async {
   return data.map((e) => GrafikModel.fromJson(e)).toList();
 }
 
+
+static Future<List<BayiModel>> fetchBayi(int userId) async {
+  final response = await http.get(
+    Uri.parse("$baseUrl/api/bayi?user_id=$userId"),
+  );
+
+  print(response.body);
+
+  if (response.statusCode == 200) {
+    final List data = jsonDecode(response.body);
+    return data.map((e) => BayiModel.fromJson(e)).toList();
+  } else {
+    throw Exception("Gagal mengambil daftar bayi");
+  }
+}
+
 static Future<List> getBayi(int userId) async {
   final res = await http.get(
     Uri.parse("$baseUrl/api/bayi/$userId"),
@@ -114,7 +141,11 @@ static Future<List<GrafikModel>> fetchGrafikByBayi(int bayiId) async {
     Uri.parse("$baseUrl/api/grafik_bayi?bayi_id=$bayiId"),
   );
 
+  print("STATUS GRAFIK : ${res.statusCode}");
+  print("BODY GRAFIK   : ${res.body}");
+
   final data = jsonDecode(res.body) as List;
+
   return data.map((e) => GrafikModel.fromJson(e)).toList();
 }
   // ================= MPASI =================
@@ -131,6 +162,9 @@ static Future<List<GrafikModel>> fetchGrafikByBayi(int bayiId) async {
   static const String updateUser = "$baseUrl/api/update_user";
   static const String profileOrangtua = "$baseUrl/api/profile_orangtua";
 
+  static String deleteAccount(int userId) =>
+    "$baseUrl/api/delete_account/$userId";
+  
   // ================= CHAT =================
   static const String sendMessage = "$baseUrl/send_message";
   static const String getMessages = "$baseUrl/get_messages";
@@ -478,9 +512,27 @@ static Future<List<Artikel>> getArtikelEdukasi() async {
 static const String saveRekapBahan =
     "$baseUrl/save_rekap_bahan";
 
-static String getRekapBahan(int userId) =>
-    "$baseUrl/get_rekap_bahan/$userId";
+static Future<List<Map<String, dynamic>>> getRekapBahan(int userId) async {
+  final response = await http.get(
+    Uri.parse("$baseUrl/get_rekap_bahan/$userId"),
+  );
 
+  final List data = jsonDecode(response.body);
+
+  return data.map((e) => Map<String, dynamic>.from(e)).toList();
+}
+
+static Future<bool> deleteRekapBahan(int id) async {
+  final response = await http.delete(
+    Uri.parse("$baseUrl/delete_rekap_bahan/$id"),
+  );
+
+  if (response.statusCode == 200) {
+    return true;
+  } else {
+    return false;
+  }
+}
 static const String updateDataAhliGizi =
     "$baseUrl/update_data_ahli_gizi";
 

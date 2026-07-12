@@ -417,15 +417,14 @@ Row(
             return;
           }
 
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => GrafikBayiPage(
-                userId: userId,
-                bayiId: null,
-              ),
-            ),
-          );
+Navigator.push(
+  context,
+  MaterialPageRoute(
+    builder: (_) => GrafikBayiPage(
+      userId: userId,
+    ),
+  ),
+);
         },
       ),
     ),

@@ -1,11 +1,14 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:rekomendasimpasi/Login&Register/forgot_password_page.dart';
 import 'package:rekomendasimpasi/ahli_gizi/home_nutritionist_page.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
 import '../Home/home_page.dart';
 import 'register_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -21,6 +24,10 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+  scopes: ['email'],
+);
+
   @override
   void dispose() {
     emailController.dispose();
@@ -28,15 +35,204 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+Future<void> googleLogin() async {
+  try {
+    setState(() {
+      isLoading = true;
+    });
+
+    await _googleSignIn.signOut();
+
+    final GoogleSignInAccount? account =
+        await _googleSignIn.signIn();
+
+    if (account == null) {
+      setState(() {
+        isLoading = false;
+      });
+      return;
+    }
+
+    final response = await http.post(
+      Uri.parse(ApiService.googleLogin),
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({
+        "email": account.email,
+        "name": account.displayName,
+        "google_id": account.id,
+      }),
+    );
+
+    final data = jsonDecode(response.body);
+
+    if (response.statusCode == 200 && data["status"] == true) {
+
+      SharedPreferences prefs =
+          await SharedPreferences.getInstance();
+
+      // JWT
+      await prefs.setString("token", data["token"]);
+
+      // User
+      await prefs.setInt("user_id", data["user"]["id"]);
+      await prefs.setString("user_name", data["user"]["name"]);
+      await prefs.setString("user_email", data["user"]["email"]);
+      await prefs.setString("user_role", data["user"]["role"]);
+
+      String role = data["user"]["role"];
+
+      if (!mounted) return;
+
+      if (role == "orang_tua") {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const HomePage(),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const HomeNutritionistPage(),
+          ),
+        );
+      }
+
+    } else {
+      showMessage(data["message"]);
+    }
+
+  } catch (e) {
+    showMessage(e.toString());
+  }
+
+  if (mounted) {
+    setState(() {
+      isLoading = false;
+    });
+  }
+}
+
+void showMessage(String message) {
+  if (!mounted) return;
+
+  showGeneralDialog(
+  context: context,
+  barrierDismissible: true,
+  barrierLabel: "",
+  barrierColor: Colors.black54,
+  transitionDuration: const Duration(milliseconds: 300),
+  pageBuilder: (_, __, ___) {
+    return Center(
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Container(
+      width: 80,
+      height: 80,
+      decoration: const BoxDecoration(
+        color: Color(0xFFE8F3FF),
+        shape: BoxShape.circle,
+      ),
+      child: const Icon(
+        Icons.info_outline_rounded,
+        size: 45,
+        color: Color(0xFF5383B2),
+      ),
+    ),
+
+    const SizedBox(height: 20),
+
+    const Text(
+      "Informasi",
+      style: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF2C435A),
+      ),
+    ),
+
+    const SizedBox(height: 12),
+
+    Text(
+      message,
+      textAlign: TextAlign.center,
+      style: const TextStyle(
+        fontSize: 15,
+        color: Colors.black54,
+        height: 1.5,
+      ),
+    ),
+
+    const SizedBox(height: 25),
+
+    SizedBox(
+      width: double.infinity,
+      height: 50,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: const Color(0xFF6C9DCB),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+        onPressed: () => Navigator.pop(context),
+        child: const Text(
+          "OK",
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
+        ),
+      ),
+    ),
+  ],
+),
+        ),
+      ),
+    );
+  },
+  transitionBuilder: (_, animation, __, child) {
+    return ScaleTransition(
+      scale: CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutBack,
+      ),
+      child: FadeTransition(
+        opacity: animation,
+        child: child,
+      ),
+    );
+  },
+);
+}
   // ================= LOGIN FUNCTION (BACKEND) =================
   Future<void> login() async {
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Email dan kata sandi harus diisi")),
-      );
+      showMessage("Email dan kata sandi harus diisi");
       return;
     }
 
@@ -87,20 +283,14 @@ class _LoginPageState extends State<LoginPage> {
           );
         } 
         else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("Role tidak dikenali")),
-          );
+          showMessage("Role tidak dikenali");
         }
 
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(data['message'] ?? "Login gagal")),
-        );
+        showMessage(data['message'] ?? "Login gagal");
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Terjadi kesalahan: $e")),
-      );
+      showMessage("Terjadi kesalahan:\n$e");
     }
 
     setState(() => isLoading = false);
@@ -172,6 +362,7 @@ class _LoginPageState extends State<LoginPage> {
                         letterSpacing: 0.5,
                       ),
                     ),
+                    
                     const SizedBox(height: 8),
                     const Text(
                       "Yuk, masuk untuk mendapatkan rekomendasi menu MPASI personal terbaik untuk si kecil.",
@@ -194,19 +385,44 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 18),
 
                     // INPUT PASSWORD
-                    _buildInputField(
-                      controller: passwordController,
-                      hintText: "Kata Sandi",
-                      icon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                      obscureText: _isPasswordHidden,
-                      onToggleVisibility: () {
-                        setState(() {
-                          _isPasswordHidden = !_isPasswordHidden;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 30),
+                    // INPUT PASSWORD
+_buildInputField(
+  controller: passwordController,
+  hintText: "Kata Sandi",
+  icon: Icons.lock_outline_rounded,
+  isPassword: true,
+  obscureText: _isPasswordHidden,
+  onToggleVisibility: () {
+    setState(() {
+      _isPasswordHidden = !_isPasswordHidden;
+    });
+  },
+),
+
+const SizedBox(height: 8),
+
+Align(
+  alignment: Alignment.centerRight,
+  child: TextButton(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const ForgotPasswordPage(),
+        ),
+      );
+    },
+    child: const Text(
+      "Lupa Kata Sandi?",
+      style: TextStyle(
+        color: Color(0xFF5383B2),
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  ),
+),
+
+const SizedBox(height: 20),
 
                     // TOMBOL MASUK (GRADIENT BUTTON)
                     Container(
@@ -255,10 +471,44 @@ class _LoginPageState extends State<LoginPage> {
                                   letterSpacing: 1,
                                 ),
                               ),
+                              
                       ),
                     ),
                     const SizedBox(height: 28),
+                    const SizedBox(height: 20),
 
+// ================= GOOGLE LOGIN BUTTON =================
+                      SizedBox(
+                        width: double.infinity,
+                        height: 55,
+                        child: OutlinedButton.icon(
+                          onPressed: isLoading ? null : googleLogin,
+                          icon: const Icon(
+                            Icons.login,
+                            color: Colors.red,
+                            size: 24,
+                          ),
+                          label: const Text(
+                            "Masuk dengan Google",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            side: const BorderSide(
+                              color: Color(0xFFE0E0E0),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
+                      ),
+
+const SizedBox(height: 25),
                     // TEXT DAFTAR / REGISTER
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,

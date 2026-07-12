@@ -24,6 +24,114 @@ class _RiwayatMPASIState extends State<RiwayatMPASI> {
     loadUser();
   }
 
+void showSuccessDialog(String message) {
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: "",
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) {
+      return Center(
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 25),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 85,
+                  height: 85,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFEAF7EE),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.check_circle_rounded,
+                    size: 50,
+                    color: Colors.green,
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                const Text(
+                  "Berhasil",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C435A),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6C9DCB),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, animation, __, child) {
+      return ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
 // ================= LOAD DATA =================
 Future<void> loadRiwayat() async {
   if (userId == null) {
@@ -66,36 +174,49 @@ Future<void> loadUser() async {
   }
 
   // ================= DELETE =================
-  void confirmDeleteItem(int id) {
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Konfirmasi"),
-        content: const Text("Hapus menu ini?"),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Tidak"),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context);
-
-              await ApiService.deleteRiwayatMpasi(id);
-              await loadRiwayat();
-            },
-            child: const Text("Ya"),
-          ),
-        ],
+void confirmDeleteItem(int id) {
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
       ),
-    );
-  }
+      title: const Text("Konfirmasi"),
+      content: const Text("Hapus menu ini?"),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text("Tidak"),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () async {
+            Navigator.pop(context);
 
+            await ApiService.deleteRiwayatMpasi(id);
+            await loadRiwayat();
+
+            if (!mounted) return;
+
+            showSuccessDialog("Menu MPASI berhasil dihapus.");
+          },
+          child: const Text("Ya"),
+        ),
+      ],
+    ),
+  );
+}
 // ================= CLEAR ALL =================
 void confirmClearAll() {
   showDialog(
     context: context,
     builder: (_) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
       title: const Text("Konfirmasi"),
       content: const Text("Hapus semua riwayat MPASI?"),
       actions: [
@@ -104,6 +225,10 @@ void confirmClearAll() {
           child: const Text("Tidak"),
         ),
         ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+          ),
           onPressed: () async {
             Navigator.pop(context);
 
@@ -111,6 +236,10 @@ void confirmClearAll() {
 
             await ApiService.clearRiwayatMpasi(userId!);
             await loadRiwayat();
+
+            if (!mounted) return;
+
+            showSuccessDialog("Semua riwayat MPASI berhasil dihapus.");
           },
           child: const Text("Ya"),
         ),

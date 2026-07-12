@@ -13,11 +13,11 @@ class DaftarMPASIPersonal extends StatelessWidget {
   const DaftarMPASIPersonal({super.key, required this.mpasiList});
 
   // ===================== Fungsi fetch detail menu dari Flask =====================
-  Future<Map<String, dynamic>?> fetchDetailMenu(String title) async {
-    try {
-  // Trim & encode title supaya URL valid
+Future<Map<String, dynamic>?> fetchDetailMenu(String title) async {
+  try {
     final encodedTitle = Uri.encodeComponent(title.trim());
-    final url = Uri.parse(ApiService.detailMpasiUrl(title));
+
+    final url = Uri.parse(ApiService.detailMpasiUrl(encodedTitle));
     final response = await http.get(url);
 
     if (response.statusCode == 200) {
@@ -26,14 +26,17 @@ class DaftarMPASIPersonal extends StatelessWidget {
         return jsonData['data'];
       }
     }
-    } catch (e) {
-      debugPrint('Error fetch detail: $e');
-    }
-    return null;
+  } catch (e) {
+    debugPrint('Error fetch detail: $e');
   }
+  return null;
+}
 
 @override
   Widget build(BuildContext context) {
+
+    print(mpasiList.first);
+
     return Scaffold(
       backgroundColor: const Color(0xFF91B4D0),
       body: SafeArea(
@@ -119,6 +122,7 @@ ElevatedButton.icon(
 
     // 3. CEK RESPONSE
     if (response.statusCode == 200) {
+
       if (!context.mounted) return;
 
       Navigator.push(
@@ -320,14 +324,17 @@ List<Map<String, dynamic>> generateDailyShoppingList() {
         .toList();
 
     result.add({
-      "hari": i + 1,
-      "menu": mpasi['menu'] ?? '',
-      "bahan": items,
-    });
+  "id": mpasi['id']?.toString() ?? "",
+  "hari": i + 1,
+  "menu": mpasi['menu'] ?? '',
+  "bahan": items,
+  "created_at": DateTime.now().toIso8601String(),
+});
   }
 
   return result;
 }
+
   // Widget ini menggantikan mpasiCard Anda tanpa mengubah logika navigasi
   Widget _buildModernCard({
     required BuildContext context,

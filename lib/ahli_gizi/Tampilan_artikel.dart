@@ -232,36 +232,108 @@ leading: artikel.foto.isNotEmpty
               ),
             ),
           ).then((_) {
-            setState(() {
-              futureArtikel = ApiService.getArtikelEdukasi();
-            });
-          });
+  setState(() {
+    futureArtikel = ApiService.getArtikelByNutritionist(
+      artikel.nutritionistId,
+    );
+  });
+});
         },
       ),
-                IconButton(
-                  icon: const Icon(
-                    Icons.delete,
-                    color: Colors.red,
-                  ),
-                  onPressed: () async {
+IconButton(
+  icon: const Icon(
+    Icons.delete,
+    color: Colors.red,
+  ),
+  onPressed: () {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
 
-                    bool success = await ApiService.deleteArtikel(artikel.id);
+          title: const Text(
+            "Hapus Artikel",
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
 
-                    if (success) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Artikel berhasil dihapus"),
-                        ),
-                      );
+          content: const Text(
+            "Apakah Anda yakin ingin menghapus artikel ini?",
+          ),
 
-                      setState(() {
-                        futureArtikel = ApiService.getArtikelEdukasi();
-                      });
-                    }
+          actions: [
 
-                  },
-                  
+            // Tombol Batal
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text(
+                "Batal",
+                style: TextStyle(
+                  color: Colors.grey,
                 ),
+              ),
+            ),
+
+            // Tombol Hapus
+ElevatedButton(
+  style: ElevatedButton.styleFrom(
+    backgroundColor: Colors.red,
+  ),
+  onPressed: () async {
+
+    bool success = await ApiService.deleteArtikel(artikel.id);
+
+    Navigator.pop(context); // tutup dialog
+
+    if (success) {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Artikel berhasil dihapus",
+          ),
+          duration: Duration(seconds: 2),
+        ),
+      );
+
+      setState(() {
+        futureArtikel = ApiService.getArtikelByNutritionist(
+          artikel.nutritionistId,
+        );
+      });
+
+    } else {
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            "Gagal menghapus artikel",
+          ),
+        ),
+      );
+
+    }
+
+  },
+  child: const Text(
+    "Hapus",
+    style: TextStyle(
+      color: Colors.white,
+    ),
+  ),
+),
+          ],
+        );
+      },
+    );
+  },
+),
                     ],
                   ),
 

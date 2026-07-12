@@ -47,9 +47,9 @@ Future<void> loadUser() async {
       return;
     }
 
-    final response = await http.get(
-      Uri.parse("${ApiService.profile}?user_id=$userId"),
-    );
+final response = await http.get(
+  Uri.parse("${ApiService.profile}?user_id=$userId"),
+);
 
     print("RAW RESPONSE: ${response.body}");
 
@@ -92,6 +92,94 @@ Future<void> loadUser() async {
       print("Error statistik: $e");
     }
   }
+
+  Future<void> _deleteAccount() async {
+  final prefs = await SharedPreferences.getInstance();
+  final userId = prefs.getInt('user_id');
+
+  if (userId == null) return;
+
+  final confirm = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text("Hapus Akun"),
+      content: const Text(
+        "Apakah Anda yakin ingin menghapus akun secara permanen?\n\nData tidak dapat dikembalikan lagi.",
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text("Batal"),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text("Hapus"),
+        ),
+      ],
+    ),
+  );
+
+  if (confirm != true) return;
+
+  try {
+final response = await http.delete(
+  Uri.parse(ApiService.deleteAccount(userId)),
+);
+
+    final data = jsonDecode(response.body);
+
+if (response.statusCode == 200 && data["success"] == true) {
+  await prefs.clear();
+
+  if (!mounted) return;
+
+  await showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: const Text("Berhasil"),
+      content: const Text(
+        "Akun berhasil dihapus secara permanen.",
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text("OK"),
+        ),
+      ],
+    ),
+  );
+
+  if (!mounted) return;
+
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(
+      builder: (_) => const LoginPage(),
+    ),
+    (_) => false,
+  );
+} else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(data["message"] ?? "Gagal menghapus akun"),
+        ),
+      );
+    }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Error: $e"),
+      ),
+    );
+  }
+}
 
   Future<void> _pickImage() async {
     
@@ -218,47 +306,46 @@ Future<void> logout() async {
                       child: GestureDetector(
                         onTap: _pickImage,
                         child: CircleAvatar(
-  radius: 60,
-  backgroundImage: (user != null &&
-          user!['photo_url'] != null &&
-          user!['photo_url'].toString().isNotEmpty)
-      ? NetworkImage(
-          "${ApiService.baseUrl}/uploads/${user!['photo_url']}?v=${DateTime.now().millisecondsSinceEpoch}"
-        )
-      : null,
-  child: (user == null ||
-          user!['photo_url'] == null ||
-          user!['photo_url'].toString().isEmpty)
-      ? Icon(Icons.person, size: 60, color: primaryBlue)
-      : null,
-)
-
+                          radius: 60,
+                          backgroundImage: (user != null &&
+                                  user!['photo_url'] != null &&
+                                  user!['photo_url'].toString().isNotEmpty)
+                              ? NetworkImage(
+                                  "${ApiService.baseUrl}/uploads/${user!['photo_url']}?v=${DateTime.now().millisecondsSinceEpoch}"
+                                )
+                              : null,
+                          child: (user == null ||
+                                  user!['photo_url'] == null ||
+                                  user!['photo_url'].toString().isEmpty)
+                              ? Icon(Icons.person, size: 60, color: primaryBlue)
+                              : null,
+                        )
                       ),
                     ),
                   ),
                   const SizedBox(height: 20),
                   // NAMA & ROLE
-Column(
-  children: [
-    Text(
-      user?['name'] ?? 'Nama User',
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-      ),
-    ),
-    const SizedBox(height: 4),
-    const Text(
-      "Ahli Gizi",
-      style: TextStyle(
-        color: Colors.grey,
-        fontSize: 14,
-      ),
-    ),
-  ],
-),
-const SizedBox(height: 20),
+                  Column(
+                    children: [
+                      Text(
+                        user?['name'] ?? 'Nama User',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        "Ahli Gizi",
+                        style: TextStyle(
+                          color: Colors.grey,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Row(
@@ -364,107 +451,107 @@ const SizedBox(height: 20),
                     ),
                   ),
                   // KARTU DATA
-Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 20),
-  child: Card(
-    elevation: 2,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(15),
-    ),
-    child: ExpansionTile(
-      leading: Icon(
-        Icons.person_outline,
-        color: primaryBlue,
-      ),
-      title: const Text(
-        "Informasi Detail",
-        style: TextStyle(
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      subtitle: const Text(
-        "Klik untuk melihat data",
-      ),
-      childrenPadding: const EdgeInsets.only(
-        left: 10,
-        right: 10,
-        bottom: 10,
-      ),
-      children: [
-        _buildInfoTile(
-          Icons.email_rounded,
-          "Email",
-          user?['email']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.local_hospital_rounded,
-          "Tempat Praktik",
-          user?['tempat_kerja']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.phone,
-          "Nomor HP",
-          user?['no_hp']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.location_on,
-          "Alamat",
-          user?['alamat']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.home,
-          "Desa",
-          user?['desa']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.location_city,
-          "Kecamatan",
-          user?['kecamatan']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.map,
-          "Kota/Kabupaten",
-          user?['kota']?.toString(),
-        ),
-        _buildInfoTile(
-          Icons.calendar_month,
-          "Bergabung",
-          user?['created_at']?.toString(),
-        ),
-      ],
-    ),
-  ),
-),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: ExpansionTile(
+                  leading: Icon(
+                    Icons.person_outline,
+                    color: primaryBlue,
+                  ),
+                  title: const Text(
+                    "Informasi Detail",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    "Klik untuk melihat data",
+                  ),
+                  childrenPadding: const EdgeInsets.only(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                  ),
+                  children: [
+                    _buildInfoTile(
+                      Icons.email_rounded,
+                      "Email",
+                      user?['email']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.local_hospital_rounded,
+                      "Tempat Praktik",
+                      user?['tempat_kerja']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.phone,
+                      "Nomor HP",
+                      user?['no_hp']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.location_on,
+                      "Alamat",
+                      user?['alamat']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.home,
+                      "Desa",
+                      user?['desa']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.location_city,
+                      "Kecamatan",
+                      user?['kecamatan']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.map,
+                      "Kota/Kabupaten",
+                      user?['kota']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.calendar_month,
+                      "Bergabung",
+                      user?['created_at']?.toString(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
 
-const SizedBox(height: 30),
+            const SizedBox(height: 30),
 
-Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 40),
-  child: Column(
-    children: [
-      SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: primaryBlue,
-            foregroundColor: Colors.white,
-          ),
-onPressed: () async {
-  if (user == null) return;
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryBlue,
+                        foregroundColor: Colors.white,
+                      ),
+            onPressed: () async {
+              if (user == null) return;
 
-  final result = await Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => EditProfileGiziPage(
-        userData: user,
-      ),
-    ),
-  );
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => EditProfileGiziPage(
+                    userData: user,
+                  ),
+                ),
+              );
 
-  if (result == true) {
-    loadUser();
-  }
-},
+              if (result == true) {
+                loadUser();
+              }
+            },
           child: const Text(
             "EDIT DATA PROFIL",
           ),
@@ -523,6 +610,24 @@ onPressed: () async {
           onPressed: logout,
         ),
       ),
+      const SizedBox(height: 10),
+
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    icon: const Icon(Icons.delete_forever),
+    label: const Text("HAPUS AKUN PERMANEN"),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.red,
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
+    onPressed: _deleteAccount,
+  ),
+),
     ],
   ),
 ),

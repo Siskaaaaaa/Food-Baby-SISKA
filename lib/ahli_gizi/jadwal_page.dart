@@ -50,12 +50,36 @@ void delete(int index) async {
       _list.removeAt(index);
     });
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Jadwal berhasil dihapus"),
-        backgroundColor: Colors.green,
-      ),
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Icon(
+            Icons.delete_forever,
+            color: Colors.red,
+            size: 60,
+          ),
+          content: const Text(
+            "Jadwal berhasil dihapus",
+            textAlign: TextAlign.center,
+          ),
+          actions: [
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text("OK"),
+              ),
+            ),
+          ],
+        );
+      },
     );
+
   } catch (e) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -79,15 +103,56 @@ void delete(int index) async {
         return _formSheet(
           title: "Tambah Jadwal",
           onSave: () async {
-            await ApiService.tambahJadwalApi(
-              judul: judulC.text,
-              waktu: waktuC.text,
-              tanggal: tanggalC.text,
-            );
+  try {
+    await ApiService.tambahJadwalApi(
+      judul: judulC.text,
+      waktu: waktuC.text,
+      tanggal: tanggalC.text,
+    );
 
-            await load();
-            Navigator.pop(context);
-          },
+    await load();
+
+    Navigator.pop(context); // tutup form
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: const Icon(
+            Icons.check_circle,
+            color: Colors.green,
+            size: 60,
+          ),
+          content: const Text(
+            "Jadwal berhasil disimpan",
+            textAlign: TextAlign.center,
+          ),
+          actions: [
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text("OK"),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Gagal menyimpan: $e"),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+},
         );
       },
     );

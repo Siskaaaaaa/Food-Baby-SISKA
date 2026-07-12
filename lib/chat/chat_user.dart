@@ -59,22 +59,26 @@ Future<void> loadUser() async {
       return;
     }
 
-    // Ambil ahli gizi dari server
     final response = await http.get(
-      Uri.parse(ApiService.getNutritionist),
+      Uri.parse(
+        "${ApiService.getNutritionist}?user_id=$myId",
+      ),
     );
+
+    debugPrint("STATUS = ${response.statusCode}");
+    debugPrint("BODY = ${response.body}");
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
 
-      nutritionistId = 135;
+      nutritionistId = data["id"];
 
       debugPrint("========== CHAT USER ==========");
       debugPrint("MY ID = $myId");
       debugPrint("NUTRITIONIST ID = $nutritionistId");
       debugPrint("================================");
     } else {
-      debugPrint("Ahli gizi tidak ditemukan");
+      debugPrint("Ahli gizi belum dipilih");
       return;
     }
 

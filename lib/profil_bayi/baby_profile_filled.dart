@@ -349,55 +349,121 @@ void simpan() async {
 }
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              "Update Data",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
+return Dialog(
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(25),
+  ),
+  child: ClipRRect(
+    borderRadius: BorderRadius.circular(25),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
 
-            const SizedBox(height: 20),
-
-            TextField(
-              controller: beratController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: "Berat (kg)",
-                border: OutlineInputBorder(),
+        // HEADER
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          color: const Color(0xFF6C9DCB),
+          child: const Column(
+            children: [
+              Icon(
+                Icons.monitor_weight_outlined,
+                color: Colors.white,
+                size: 40,
               ),
-            ),
-
-            const SizedBox(height: 12),
-
-            TextField(
-              controller: tinggiController,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: "Tinggi (cm)",
-                border: OutlineInputBorder(),
+              SizedBox(height: 8),
+              Text(
+                "Update Pertumbuhan",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-
-            const SizedBox(height: 20),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: simpan,
-                child: const Text("Simpan"),
-              ),
-            )
-          ],
+            ],
+          ),
         ),
-      ),
-    );
+
+        Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+
+              TextField(
+                controller: beratController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: "Berat (kg)",
+                  prefixIcon: const Icon(Icons.monitor_weight),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 15),
+
+              TextField(
+                controller: tinggiController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: "Tinggi (cm)",
+                  prefixIcon: const Icon(Icons.height),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 25),
+
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.grey[700],
+                        side: const BorderSide(
+                          color: Colors.grey,
+                        ),
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text("Batal"),
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor:
+                            const Color(0xFF6C9DCB),
+                        foregroundColor: Colors.white,
+                        padding:
+                            const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: simpan,
+                      child: const Text("Simpan"),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  ),
+);
   }
 }
 

@@ -46,9 +46,6 @@ String formatTime(String? raw) {
   if (raw == null || raw.isEmpty) return '';
 
   try {
-    // Input format: "Tue, 09 Jun 2026 14:44:30 GMT"
-    // Kita pecah berdasarkan spasi
-    // Indeks: [0] "Tue," [1] "09" [2] "Jun" [3] "2026" [4] "14:44:30" [5] "GMT"
     
     List<String> parts = raw.split(' ');
     

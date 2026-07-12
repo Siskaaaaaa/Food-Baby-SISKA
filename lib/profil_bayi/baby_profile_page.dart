@@ -65,6 +65,78 @@ class _BabyProfilePageState extends State<BabyProfilePage> {
     }
   }
 
+  void showMessage(String message) {
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: "",
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) {
+      return Center(
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 30),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(25),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const CircleAvatar(
+                  radius: 35,
+                  backgroundColor: Color(0xFFE8F5E9),
+                  child: Icon(
+                    Icons.check_circle,
+                    color: Colors.green,
+                    size: 45,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  "Berhasil",
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text("OK"),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, animation, __, child) {
+      return ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 // ================= DELETE =================
 Future<void> _deleteBayi(int id) async {
   try {
@@ -83,31 +155,19 @@ Future<void> _deleteBayi(int id) async {
     if (response.statusCode == 200 &&
         result['status'] == true) {
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Data berhasil dihapus"),
-        ),
-      );
+        showMessage("Data bayi berhasil dihapus.");
 
       await _fetchBabyData();
 
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result['message'] ?? "Gagal menghapus data",
-          ),
-        ),
-      );
+showMessage(
+  result['message'] ?? "Gagal menghapus data.",
+);
     }
   } catch (e) {
     print(e);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Error: $e"),
-      ),
-    );
+showMessage("Error: $e");
   }
 }
 

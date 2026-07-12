@@ -1,27 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:rekomendasimpasi/GrafikBayi/bayi_model.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
 import 'grafik_model.dart';
 
 class GrafikBayiPage extends StatefulWidget {
   final int userId;
 
-  const GrafikBayiPage({
-    super.key,
-    required this.userId, required bayiId,
-  });
+const GrafikBayiPage({
+  super.key,
+  required this.userId,
+});
 
   @override
   State<GrafikBayiPage> createState() => _GrafikBayiPageState();
 }
 
 class _GrafikBayiPageState extends State<GrafikBayiPage> {
-  late Future<List<GrafikModel>> futureGrafik;
+  Future<List<GrafikModel>>? futureGrafik;
 
   @override
   void initState() {
     super.initState();
-    futureGrafik = ApiService.fetchGrafik(widget.userId);
+    loadBayi();
   }
 
   final List<FlSpot> whoMinus2 = const [
@@ -50,6 +51,28 @@ class _GrafikBayiPageState extends State<GrafikBayiPage> {
     FlSpot(48, 19.0),
     FlSpot(60, 21.0),
   ];
+
+
+  List<BayiModel> daftarBayi = [];
+
+  BayiModel? bayiDipilih;
+
+
+Future<void> loadBayi() async {
+  daftarBayi = await ApiService.fetchBayi(widget.userId);
+
+  print("Jumlah bayi = ${daftarBayi.length}");
+
+  if (daftarBayi.isNotEmpty) {
+    bayiDipilih = daftarBayi.first;
+
+    print("ID bayi = ${bayiDipilih!.id}");
+
+    futureGrafik = ApiService.fetchGrafikByBayi(bayiDipilih!.id);
+
+    setState(() {});
+  }
+}
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +124,37 @@ class _GrafikBayiPageState extends State<GrafikBayiPage> {
             padding: const EdgeInsets.all(16),
             child: Column(
               children: [
+
+                Container(
+  padding: const EdgeInsets.symmetric(horizontal: 12),
+  decoration: BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(12),
+  ),
+  child: DropdownButtonHideUnderline(
+    child: DropdownButton<BayiModel>(
+      value: bayiDipilih,
+      isExpanded: true,
+      hint: const Text("Pilih Bayi"),
+      items: daftarBayi.map((bayi) {
+        return DropdownMenuItem(
+          value: bayi,
+          child: Text(bayi.nama),
+        );
+      }).toList(),
+onChanged: (value) {
+  if (value == null) return;
+
+  setState(() {
+    bayiDipilih = value;
+    futureGrafik = ApiService.fetchGrafikByBayi(value.id);
+  });
+},
+    ),
+  ),
+),
+
+const SizedBox(height: 20),
 
                 // INFO
                 Container(

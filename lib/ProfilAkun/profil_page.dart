@@ -37,6 +37,100 @@ class _ProfilPageState extends State<ProfilPage> {
     loadUser();
   }
 
+  void _showDeleteDialog() {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => AlertDialog(
+      title: const Text("Hapus Akun"),
+      content: const Text(
+        "Apakah Anda yakin ingin menghapus akun?\n\n"
+        "Semua data seperti profil, data bayi, riwayat MPASI, "
+        "dan data lainnya akan dihapus secara permanen dan tidak dapat dikembalikan.",
+      ),
+      actions: [
+        TextButton(
+          child: const Text("Batal"),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.red,
+          ),
+          onPressed: () async {
+            Navigator.pop(context);
+            await deleteAccount();
+          },
+          child: const Text(
+            "Hapus",
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Future<void> deleteAccount() async {
+  final prefs = await SharedPreferences.getInstance();
+  final userId = prefs.getInt('user_id');
+
+  if (userId == null) return;
+
+  try {
+    final response = await http.delete(
+      Uri.parse(ApiService.deleteAccount(userId)),
+    );
+
+    if (response.statusCode == 200) {
+      await prefs.clear();
+
+      if (!mounted) return;
+
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => AlertDialog(
+          title: const Text("Berhasil"),
+          content: const Text(
+            "Akun berhasil dihapus secara permanen.",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const LoginPage(),
+                  ),
+                  (_) => false,
+                );
+              },
+              child: const Text("OK"),
+            ),
+          ],
+        ),
+      );
+    } else {
+      final data = jsonDecode(response.body);
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(data["message"] ?? "Gagal menghapus akun"),
+        ),
+      );
+    }
+  } catch (e) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text("Terjadi kesalahan: $e"),
+      ),
+    );
+  }
+}
+
 Future<void> loadUser() async {
   setState(() {
     isLoading = true;
@@ -396,21 +490,53 @@ _box(
     ],
   ),
 ),
-          const SizedBox(height: 30),
-          SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: OutlinedButton.icon(
-              onPressed: () => logout(context),
-              icon: const Icon(Iconsax.logout, color: Colors.redAccent),
-              label: const Text("Keluar Akun", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-              style: OutlinedButton.styleFrom(side: const BorderSide(color: Colors.redAccent)),
-            ),
-          ),
+        const SizedBox(height: 30),
+
+SizedBox(
+  width: double.infinity,
+  height: 50,
+  child: OutlinedButton.icon(
+    onPressed: () => logout(context),
+    icon: const Icon(Iconsax.logout, color: Colors.redAccent),
+    label: const Text(
+      "Keluar Akun",
+      style: TextStyle(
+        color: Colors.redAccent,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    style: OutlinedButton.styleFrom(
+      side: const BorderSide(color: Colors.redAccent),
+    ),
+  ),
+),
+
+const SizedBox(height: 15),
+
+SizedBox(
+  width: double.infinity,
+  height: 50,
+  child: ElevatedButton.icon(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: Colors.red,
+      foregroundColor: Colors.white,
+    ),
+    icon: const Icon(Icons.delete_forever),
+    label: const Text(
+      "Hapus Akun Permanen",
+      style: TextStyle(fontWeight: FontWeight.bold),
+    ),
+    onPressed: () {
+      _showDeleteDialog();
+    },
+  ),
+),
         ],
       ),
     );
   }
+
+  
 
 Widget _actionButton(
   String label,

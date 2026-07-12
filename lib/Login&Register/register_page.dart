@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:rekomendasimpasi/Login&Register/verify_otp_page.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
 import 'login_page.dart';
 
@@ -90,19 +91,103 @@ class _RegisterPageState extends State<RegisterPage> {
       final result = jsonDecode(response.body);
 
       if (result['status'] == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Registrasi berhasil!')),
-        );
+  await showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      title: const Row(
+        children: [
+          Icon(
+            Icons.mark_email_read_rounded,
+            color: Colors.green,
+            size: 28,
+          ),
+          SizedBox(width: 8),
+          Text("Registrasi Berhasil"),
+        ],
+      ),
+      content: const Text(
+        "Akun berhasil dibuat.\n\n"
+        "Kode OTP telah dikirim ke email Anda. "
+        "Silakan cek inbox atau folder spam kemudian lakukan verifikasi.",
+        textAlign: TextAlign.center,
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF6C9DCB),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text(
+            "OK",
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
 
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const LoginPage()),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Registrasi gagal')),
-        );
-      }
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(
+      builder: (_) => VerifyOtpPage(
+        email: emailController.text.trim(),
+      ),
+    ),
+  );
+} else {
+  await showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      title: const Row(
+        children: [
+          Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.orange,
+            size: 28,
+          ),
+          SizedBox(width: 8),
+          Text("Peringatan"),
+        ],
+      ),
+      content: Text(
+        result['message'] ?? 'Registrasi gagal',
+        textAlign: TextAlign.center,
+      ),
+      actionsAlignment: MainAxisAlignment.center,
+      actions: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF6C9DCB),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: const Text(
+            "OK",
+            style: TextStyle(color: Colors.white),
+          ),
+        ),
+      ],
+    ),
+  );
+}
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Gagal terhubung ke server')),
@@ -302,12 +387,15 @@ class _RegisterPageState extends State<RegisterPage> {
                       children: [
                         const Text("Sudah punya akun? ", style: TextStyle(color: Colors.black54)),
                         GestureDetector(
-                          onTap: () {
-                            Navigator.pushReplacement(
-                              context,
-                              MaterialPageRoute(builder: (context) => const LoginPage()),
-                            );
-                          },
+  onTap: () {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const LoginPage(),
+      ),
+    );
+  },
+
                           child: const Text(
                             "Masuk di sini",
                             style: TextStyle(color: Color(0xFF5383B2), fontWeight: FontWeight.bold),

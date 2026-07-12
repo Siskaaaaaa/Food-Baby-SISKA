@@ -48,6 +48,130 @@ class _AddArtikelPageState extends State<AddArtikelPage> {
     });
   }
 }
+
+void showResultDialog({
+  required bool success,
+  required String message,
+}) {
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: "",
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) {
+      return Center(
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 25),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+
+                Container(
+                  width: 85,
+                  height: 85,
+                  decoration: BoxDecoration(
+                    color: success
+                        ? const Color(0xFFEAF7EE)
+                        : const Color(0xFFFFEBEE),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    success
+                        ? Icons.check_circle_rounded
+                        : Icons.cancel_rounded,
+                    size: 50,
+                    color: success ? Colors.green : Colors.red,
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                Text(
+                  success ? "Berhasil" : "Gagal",
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C435A),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6C9DCB),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(context);
+
+                      if (success) {
+                        Navigator.pop(context);
+                      }
+                    },
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, animation, __, child) {
+      return ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -224,12 +348,10 @@ GestureDetector(
                               String deskripsi = deskripsiController.text.trim();
 
                               if (judul.isEmpty || deskripsi.isEmpty) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Semua field wajib diisi"),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
+                                showResultDialog(
+  success: false,
+  message: "Semua field wajib diisi.",
+);
                                 return;
                               }
                               bool success;
@@ -253,22 +375,16 @@ GestureDetector(
 
                               }
                               if (success) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Artikel berhasil disimpan"),
-                                    backgroundColor: Colors.green,
-                                  ),
-                                );
-
-                                Navigator.pop(context);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Gagal menyimpan artikel"),
-                                    backgroundColor: Colors.red,
-                                  ),
-                                );
-                              }
+  showResultDialog(
+    success: true,
+    message: "Artikel berhasil disimpan.",
+  );
+} else {
+  showResultDialog(
+    success: false,
+    message: "Gagal menyimpan artikel.",
+  );
+}
                             },
                               child: Text(
                                 widget.artikel == null

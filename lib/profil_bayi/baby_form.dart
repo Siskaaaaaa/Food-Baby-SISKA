@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:rekomendasimpasi/profil_bayi/baby_profile_page.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:io';
@@ -234,9 +235,10 @@ class _BabyFormPageState extends State<BabyFormPage> {
     if (userId == null) return;
 
     if (tanggalLahir == null || jenisKelamin == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Lengkapi semua data")),
-      );
+showMessage(
+  "Informasi",
+  "Lengkapi semua data terlebih dahulu.",
+);
       return;
     }
 
@@ -249,6 +251,10 @@ class _BabyFormPageState extends State<BabyFormPage> {
         beratText.isEmpty ||
         tinggiText.isEmpty ||
         lilaText.isEmpty) {
+      showMessage(
+        "Informasi",
+        "Semua data wajib diisi.",
+      );
       return;
     }
 
@@ -257,12 +263,18 @@ class _BabyFormPageState extends State<BabyFormPage> {
     double lila;
 
     try {
-      berat = double.parse(beratText);
-      tinggi = double.parse(tinggiText);
-      lila = double.parse(lilaText);
-    } catch (_) {
-      return;
-    }
+  berat = double.parse(beratText);
+  tinggi = double.parse(tinggiText);
+  lila = double.parse(lilaText);
+} catch (_) {
+  showMessage(
+    "Format Salah",
+    "Berat, tinggi, dan LILA harus berupa angka.",
+    icon: Icons.warning_amber_rounded,
+    iconColor: Colors.orange,
+  );
+  return;
+}
 
     final usia = hitungUsiaBulan(tanggalLahir!);
 
@@ -300,34 +312,156 @@ try {
 
   final result = jsonDecode(response.body);
 
-  if (response.statusCode == 200 && result["status"] == true) {
-    namaC.clear();
-    beratC.clear();
-    tinggiC.clear();
-    lilaC.clear();
-    alergiC.clear();
-    preferensiC.clear();
+if ((response.statusCode == 200 || response.statusCode == 201) &&
+    result["status"] == true) {
+  namaC.clear();
+  beratC.clear();
+  tinggiC.clear();
+  lilaC.clear();
+  alergiC.clear();
+  preferensiC.clear();
 
-    setState(() {
-      jenisKelamin = null;
-      tanggalLahir = null;
-      _selectedImage = null;
-    });
+  setState(() {
+    jenisKelamin = null;
+    tanggalLahir = null;
+    _selectedImage = null;
+  });
 
-    Navigator.pop(context, true);
-  } else {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result["message"] ?? "Gagal menyimpan data"),
-      ),
-    );
+  Navigator.pop(context, true);
+} else {
+showMessage(
+  "Gagal",
+  result["message"] ?? "Gagal menyimpan data",
+  icon: Icons.error_outline_rounded,
+  iconColor: Colors.red,
+);
   }
 } catch (e) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text("Error: $e")),
+  showMessage(
+    "Terjadi Kesalahan",
+    "Error: $e",
+    icon: Icons.warning_amber_rounded,
+    iconColor: Colors.orange,
   );
+} finally {
+  if (mounted) {
+    setState(() => isLoading = false);
+  }
 }
   }
+
+  void showMessage(String title, String message,
+    {IconData icon = Icons.info_outline_rounded,
+    Color iconColor = const Color(0xFF5383B2)}) {
+  if (!mounted) return;
+
+  showGeneralDialog(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: "",
+    barrierColor: Colors.black54,
+    transitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (_, __, ___) {
+      return Center(
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 25),
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: iconColor.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 45,
+                    color: iconColor,
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF2C435A),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    color: Colors.black54,
+                    height: 1.5,
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6C8BAF),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text(
+                      "OK",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+    transitionBuilder: (_, animation, __, child) {
+      return ScaleTransition(
+        scale: CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutBack,
+        ),
+        child: FadeTransition(
+          opacity: animation,
+          child: child,
+        ),
+      );
+    },
+  );
+}
 
   // ================= WIDGET INPUT =================
   Widget buildInput(
