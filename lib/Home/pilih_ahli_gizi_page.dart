@@ -188,14 +188,12 @@ Widget _buildAhliGiziCard(Map<String, dynamic> data) {
   final bool isSelected = selectedAhliGiziId == data['id'];
 
   return GestureDetector(
-   onTap: sudahMemilih
-    ? null
-    : () {
-        setState(() {
-          selectedAhliGiziId = data['id'];
-          selectedAhliGizi = data['name'];
-        });
-      },
+  onTap: () {
+    setState(() {
+      selectedAhliGiziId = data['id'];
+      selectedAhliGizi = data['name'];
+    });
+  },
     child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -390,30 +388,30 @@ Widget _buildAhliGiziCard(Map<String, dynamic> data) {
                   const SizedBox(height: 20),
 
                   if (sudahMemilih)
-                  Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.only(bottom: 15),
-                    padding: const EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.lock, color: Colors.orange),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            "Anda sudah memilih ahli gizi. Pilihan tidak dapat diubah.",
-                            style: TextStyle(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+Container(
+  width: double.infinity,
+  margin: const EdgeInsets.only(bottom: 15),
+  padding: const EdgeInsets.all(15),
+  decoration: BoxDecoration(
+    color: Colors.blue.shade50,
+    borderRadius: BorderRadius.circular(12),
+    border: Border.all(color: Colors.blue),
+  ),
+  child: const Row(
+    children: [
+      Icon(Icons.info, color: Colors.blue),
+      SizedBox(width: 10),
+      Expanded(
+        child: Text(
+          "Anda sudah memiliki ahli gizi. Pilih ahli gizi baru jika ingin mengganti.",
+          style: TextStyle(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ],
+  ),
+),
 
                   Expanded(
                     child: ahliGizi.isEmpty
@@ -436,9 +434,9 @@ Widget _buildAhliGiziCard(Map<String, dynamic> data) {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: (selectedAhliGiziId == null || sudahMemilih)
-    ? null
-    : simpanPilihan,
+                      onPressed: selectedAhliGiziId == null
+                        ? null
+                        : simpanPilihan,
                       style: ElevatedButton.styleFrom(
                         backgroundColor:
                             const Color(0xFF6C9DCB),

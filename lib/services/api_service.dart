@@ -6,7 +6,7 @@ import 'package:rekomendasimpasi/ahli_gizi/Tampilan_artikel.dart';
 import 'dart:io';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.18.138:5000";
+  static const String baseUrl = "http://192.168.1.9:5000";
 
   // ================= AUTH =================
   static const String login = "$baseUrl/api/login";
@@ -21,7 +21,6 @@ class ApiService {
 
   static const String resetPassword =
       "$baseUrl/api/reset-password";
-  
 
   // ================= BAYI =================
   static const String bayi = "$baseUrl/api/bayi";

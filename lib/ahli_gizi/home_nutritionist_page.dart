@@ -23,6 +23,9 @@ class _HomeNutritionistPageState
 
   String namaDokter = "Memuat...";
   List<dynamic> orangTuaList = [];
+
+  bool lihatSemua = false;
+  String? photoUrl;
   
 @override
 void initState() {
@@ -33,52 +36,55 @@ void initState() {
 
 Future<void> loadOrangTua() async {
   try {
+    final prefs = await SharedPreferences.getInstance();
+    final nutritionistId = prefs.getInt('user_id');
+
+    if (nutritionistId == null) return;
+
     final response = await http.get(
-      Uri.parse("${ApiService.baseUrl}/get_orang_tua"),
+      Uri.parse(
+        "${ApiService.baseUrl}/get_orang_tua/$nutritionistId",
+      ),
     );
 
-    print("STATUS: ${response.statusCode}");
-    print("BODY: ${response.body}");
+    print(response.statusCode);
+    print(response.body);
+
+    if (response.statusCode == 200) {
+      setState(() {
+        orangTuaList = jsonDecode(response.body);
+      });
+    }
+  } catch (e) {
+    print("ERROR: $e");
+  }
+}
+
+Future<void> loadUser() async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final userId = prefs.getInt("user_id");
+
+    if (userId == null) return;
+
+    final response = await http.get(
+      Uri.parse("${ApiService.profile}?user_id=$userId"),
+    );
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
 
-      print("DATA DECODE: $data");
-      print("JUMLAH: ${data.length}");
-
       setState(() {
-        orangTuaList = data;
+        namaDokter = data["name"] ?? "Ahli Gizi";
+        photoUrl = data["photo_url"];
       });
+
+      debugPrint("PHOTO HOME: $photoUrl");
     }
   } catch (e) {
-    print("ERROR LOAD ORANG TUA: $e");
+    debugPrint(e.toString());
   }
 }
-  Future<void> loadUser() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-
-      String nama =
-          prefs.getString('user_name') ??
-          "Ahli Gizi";
-
-      setState(() {
-        namaDokter = nama;
-      });
-
-      debugPrint("=== DATA LOGIN ===");
-      debugPrint("USER NAME: $namaDokter");
-      debugPrint(
-        "USER ID: ${prefs.getInt('user_id')}",
-      );
-      debugPrint(
-        "ROLE: ${prefs.getString('user_role')}",
-      );
-    } catch (e) {
-      debugPrint("ERROR LOAD USER: $e");
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     const Color primaryBlue = Color(0xFF6C9DCB);
@@ -113,15 +119,22 @@ Future<void> loadOrangTua() async {
                   children: [
                     Row(
                       children: [
-                        const CircleAvatar(
-                          radius: 26,
-                          backgroundColor: Colors.white,
-                          child: Icon(
-                            Icons.person,
-                            color: primaryBlue,
-                            size: 30,
-                          ),
-                        ),
+                        CircleAvatar(
+  radius: 26,
+  backgroundColor: Colors.white,
+  backgroundImage: (photoUrl != null && photoUrl!.isNotEmpty)
+      ? NetworkImage(
+          "${ApiService.baseUrl}/uploads/$photoUrl?v=${DateTime.now().millisecondsSinceEpoch}",
+        )
+      : null,
+  child: (photoUrl == null || photoUrl!.isEmpty)
+      ? const Icon(
+          Icons.person,
+          color: primaryBlue,
+          size: 30,
+        )
+      : null,
+),
                         const SizedBox(width: 12),
 
                         Column(
@@ -301,10 +314,14 @@ Future<void> loadOrangTua() async {
                       ),
                     ),
                     TextButton(
-                      onPressed: () {},
-                      child: const Text(
-                        "Lihat Semua",
-                        style: TextStyle(
+                      onPressed: () {
+                        setState(() {
+                          lihatSemua = !lihatSemua;
+                        });
+                      },
+                      child: Text(
+                        lihatSemua ? "Sembunyikan" : "Lihat Semua",
+                        style: const TextStyle(
                           color: primaryBlue,
                         ),
                       ),
@@ -317,9 +334,18 @@ Future<void> loadOrangTua() async {
                 ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: orangTuaList.length,
+                  itemCount: lihatSemua
+                    ? orangTuaList.length
+                    : (orangTuaList.length > 3 ? 3 : orangTuaList.length),
                   itemBuilder: (context, index) {
                     final item = orangTuaList[index];
+
+                    return _buildPatientItem(
+                      name: item["name"] ?? "-",
+                      status: item["email"] ?? "-",
+                      time: item["no_hp"] ?? "-",
+                      avatarColor: primaryBlue,
+                    );
                   },
                 ),
               ],

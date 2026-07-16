@@ -210,18 +210,23 @@ Future<void> _uploadImageToServer(File imageFile) async {
     var response = await request.send();
 
     if (response.statusCode == 200) {
-      print("Foto berhasil diunggah!");
+      final responseBody = await response.stream.bytesToString();
+      final data = jsonDecode(responseBody);
 
-      // ❌ jangan pakai setState kosong
-      // ❌ jangan rebuild manual
+      print(data);
 
-      setState(() {
-        _image = null;
-      });
+      if (data["photo_url"] != null) {
+        await prefs.setString(
+          "photo_url",
+          data["photo_url"].toString(),
+        );
+      }
 
-      await loadUser(); // ini sudah cukup
+      await loadUser();
+
+      print("PHOTO URL SAVED: ${prefs.getString("photo_url")}");
     } else {
-      print("Gagal unggah foto: ${response.statusCode}");
+      print("Gagal upload: ${response.statusCode}");
     }
   } catch (e) {
     print("Error upload: $e");
@@ -299,31 +304,41 @@ Future<void> logout() async {
           : SingleChildScrollView(
               child: Column(
                 children: [
-                  Container(
-                    height: 180,
-                    decoration: BoxDecoration(color: primaryBlue, borderRadius: const BorderRadius.vertical(bottom: Radius.circular(30))),
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _pickImage,
-                        child: CircleAvatar(
-                          radius: 60,
-                          backgroundImage: (user != null &&
-                                  user!['photo_url'] != null &&
-                                  user!['photo_url'].toString().isNotEmpty)
-                              ? NetworkImage(
-                                  "${ApiService.baseUrl}/uploads/${user!['photo_url']}?v=${DateTime.now().millisecondsSinceEpoch}"
-                                )
-                              : null,
-                          child: (user == null ||
-                                  user!['photo_url'] == null ||
-                                  user!['photo_url'].toString().isEmpty)
-                              ? Icon(Icons.person, size: 60, color: primaryBlue)
-                              : null,
-                        )
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
+Container(
+  height: 140,
+  decoration: BoxDecoration(
+    color: primaryBlue,
+    borderRadius: const BorderRadius.vertical(
+      bottom: Radius.circular(30),
+    ),
+  ),
+  child: Center(
+    child: GestureDetector(
+      onTap: _pickImage,
+      child: CircleAvatar(
+        radius: 50,
+        backgroundColor: Colors.white,
+        backgroundImage: (user != null &&
+                user!['photo_url'] != null &&
+                user!['photo_url'].toString().isNotEmpty)
+            ? NetworkImage(
+                "${ApiService.baseUrl}/uploads/${user!['photo_url']}?v=${DateTime.now().millisecondsSinceEpoch}",
+              )
+            : null,
+        child: (user == null ||
+                user!['photo_url'] == null ||
+                user!['photo_url'].toString().isEmpty)
+            ? Icon(
+                Icons.person,
+                color: primaryBlue,
+                size: 45,
+              )
+            : null,
+      ),
+    ),
+  ),
+),
+                  const SizedBox(height: 10),
                   // NAMA & ROLE
                   Column(
                     children: [
@@ -343,8 +358,47 @@ Future<void> logout() async {
                           fontSize: 14,
                         ),
                       ),
+                      const SizedBox(height: 8),
+
+OutlinedButton.icon(
+  icon: const Icon(Icons.edit),
+  label: const Text("Edit Profil"),
+  onPressed: () async {
+    if (user == null) return;
+
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfileGiziPage(
+          userData: user,
+        ),
+      ),
+    );
+
+    if (result == true) {
+      loadUser();
+    }
+  },
+),
                     ],
                   ),
+                  const SizedBox(height: 15),
+
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20),
+  child: Align(
+    alignment: Alignment.centerLeft,
+    child: Text(
+      "Statistik",
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  ),
+),
+
+const SizedBox(height: 12),
                   const SizedBox(height: 20),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -353,48 +407,47 @@ Future<void> logout() async {
                         // ================= ORANG TUA =================
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF6C9DCB), Color(0xFF8BB8E8)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.blue.withOpacity(0.2),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                )
-                              ],
-                            ),
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(
+    color: Colors.grey.shade300,
+  ),
+  boxShadow: [
+    BoxShadow(
+      color: Colors.black12,
+      blurRadius: 5,
+      offset: const Offset(0, 2),
+    ),
+  ],
+),
                             child: Column(
-                              children: [
-                                const Icon(
-                                  Icons.family_restroom,
-                                  color: Colors.white,
-                                  size: 28,
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  "Orang Tua",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "$totalOrangTua Akun",
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
+  children: [
+    Icon(
+      Icons.family_restroom,
+      color: primaryBlue,
+      size: 28,
+    ),
+    const SizedBox(height: 5),
+    Text(
+      "Orang Tua",
+      style: TextStyle(
+        color: primaryBlue,
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
+    ),
+    const SizedBox(height: 5),
+    Text(
+      "$totalOrangTua Akun",
+      style: const TextStyle(
+        color: Colors.grey,
+        fontSize: 12,
+      ),
+    ),
+  ],
+),
                           ),
                         ),
 
@@ -405,52 +458,69 @@ Future<void> logout() async {
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.green.withOpacity(0.2),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                )
-                              ],
-                            ),
-                            child: Column(
-                              children: [
-                                const Icon(
-                                  Icons.child_care,
-                                  color: Colors.white,
-                                  size: 28,
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  "Anak",
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "$totalBayi Anak",
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),                          
+  color: Colors.white,
+  borderRadius: BorderRadius.circular(16),
+  border: Border.all(
+    color: Colors.grey.shade300,
+  ),
+  boxShadow: [
+    const BoxShadow(
+      color: Colors.black12,
+      blurRadius: 5,
+      offset: Offset(0, 2),
+    ),
+  ],
+),
+child: Column(
+  children: [
+    const Icon(
+      Icons.child_care,
+      color: Colors.green,
+      size: 28,
+    ),
+    const SizedBox(height: 8),
+    const Text(
+      "Anak",
+      style: TextStyle(
+        color: Colors.green,
+        fontWeight: FontWeight.bold,
+        fontSize: 14,
+      ),
+    ),
+    const SizedBox(height: 5),
+    Text(
+      "$totalBayi Anak",
+      style: const TextStyle(
+        color: Colors.grey,
+        fontSize: 12,
+      ),
+    ),
+  ],
+),
                           ),
                         ),
                       ],
                     ),
                   ),
                   // KARTU DATA
+const SizedBox(height: 15),
+
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20),
+  child: Align(
+    alignment: Alignment.centerLeft,
+    child: Text(
+      "Informasi",
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  ),
+),
+
+const SizedBox(height: 10),
+
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Card(
@@ -523,111 +593,58 @@ Future<void> logout() async {
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 15),
 
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: Column(
-                children: [
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryBlue,
-                        foregroundColor: Colors.white,
-                      ),
-            onPressed: () async {
-              if (user == null) return;
-
-              final result = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => EditProfileGiziPage(
-                    userData: user,
-                  ),
-                ),
-              );
-
-              if (result == true) {
-                loadUser();
-              }
-            },
-          child: const Text(
-            "EDIT DATA PROFIL",
-          ),
-        ),
-      ),
-
-      const SizedBox(height: 10),
-
-      SizedBox(
-        width: double.infinity,
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const DataAhliGiziPage(),
-              ),
-            );
-          },
-          icon: const Icon(Icons.badge_outlined),
-          label: const Text(
-            "LENGKAPI DATA PROFESI",
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(
-              vertical: 14,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-        ),
-      ),
-
-      const SizedBox(height: 10),
-
-      SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          icon: const Icon(Icons.logout),
-          label: const Text("LOGOUT"),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: Colors.red,
-            side: const BorderSide(
-              color: Colors.red,
-            ),
-            padding: const EdgeInsets.symmetric(
-              vertical: 14,
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-          ),
-          onPressed: logout,
-        ),
-      ),
-      const SizedBox(height: 10),
-
-SizedBox(
-  width: double.infinity,
-  child: ElevatedButton.icon(
-    icon: const Icon(Icons.delete_forever),
-    label: const Text("HAPUS AKUN PERMANEN"),
-    style: ElevatedButton.styleFrom(
-      backgroundColor: Colors.red,
-      foregroundColor: Colors.white,
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 20),
+  child: Align(
+    alignment: Alignment.centerLeft,
+    child: Text(
+      "Pengaturan",
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
       ),
     ),
-    onPressed: _deleteAccount,
   ),
 ),
+
+const SizedBox(height: 10),
+
+Card(
+  margin: const EdgeInsets.symmetric(horizontal: 20),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(15),
+  ),
+  child: Column(
+    children: [
+      ListTile(
+        leading: const Icon(Icons.badge_outlined, color: Colors.green),
+        title: const Text("Data Profesi"),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const DataAhliGiziPage(),
+            ),
+          );
+        },
+      ),
+      const Divider(height: 1),
+      ListTile(
+        leading: const Icon(Icons.logout, color: Colors.red),
+        title: const Text("Logout"),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: logout,
+      ),
+      const Divider(height: 1),
+      ListTile(
+        leading: const Icon(Icons.delete_forever, color: Colors.red),
+        title: const Text("Hapus Akun"),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: _deleteAccount,
+      ),
     ],
   ),
 ),

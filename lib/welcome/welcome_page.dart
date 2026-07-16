@@ -115,16 +115,16 @@ class WelcomePage extends StatelessWidget {
                     
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text(
-                        "Rekomendasi menu MPASI personal berbasis AI dan panduan nutrisi terbaik untuk tumbuh kembang si kecil.",
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 14,
-                          color: const Color(0xFF64748B), // Slate grey yang nyaman dibaca
-                          height: 1.6, // Memberikan spasi antar baris kalimat
-                          fontWeight: FontWeight.w400,
-                        ),
-                        textAlign: TextAlign.center,
+                    child: Text(
+                      "Rekomendasi menu MPASI personal yang disesuaikan dengan kebutuhan nutrisi terbaik untuk tumbuh kembang si kecil.",
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 14,
+                        color: const Color(0xFF64748B), 
+                        height: 1.6, 
+                        fontWeight: FontWeight.w400,
                       ),
+                      textAlign: TextAlign.center,
+                      ),                    
                     ),
 
                     const SizedBox(height: 55),

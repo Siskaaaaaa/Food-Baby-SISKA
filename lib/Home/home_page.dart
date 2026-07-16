@@ -212,7 +212,7 @@ Future<void> _getDataBayi() async {
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              "Rekomendasi AI spesial disesuaikan dengan kondisi si kecil.",
+                              "Rekomendasi cerdas yang disesuaikan dengan kondisi si kecil.",
                               style: TextStyle(
                                 fontSize: 13,
                                 color: Colors.white.withOpacity(0.9),
