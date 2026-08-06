@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
+import 'package:rekomendasimpasi/services/notification_service.dart';
+import 'package:intl/intl.dart';
 
 class JadwalPage extends StatefulWidget {
   const JadwalPage({super.key});
@@ -22,29 +24,35 @@ class _JadwalPageState extends State<JadwalPage> {
   }
 
   // ================= LOAD DATA =================
-  Future<void> load() async {
-    final data = await ApiService.getJadwalApi();
+Future<void> load() async {
+  final data = await ApiService.getJadwalApi();
 
-    setState(() {
-      _list.clear();
+  print("=== DATA DARI API ===");
+  print(data);
 
-      for (var e in data as List) {
-        _list.add({
-          "id": e["id"],
-          "judul": e["judul"],
-          "waktu": e["waktu"],
-          "tanggal": e["tanggal"] ?? "-",
-          "done": false,
-        });
-      }
-    });
-  }
+  setState(() {
+    _list.clear();
+
+    for (var e in data as List) {
+      print(e);
+
+      _list.add({
+        "id": e["id"],
+        "judul": e["judul"],
+        "waktu": e["waktu"],
+        "tanggal": e["tanggal"] ?? "-",
+        "done": false,
+      });
+    }
+  });
+}
 
 void delete(int index) async {
   final id = _list[index]["id"];
 
   try {
     await ApiService.deleteJadwalApi(id);
+    await NotificationService.cancelNotification(id);
 
     setState(() {
       _list.removeAt(index);
@@ -110,6 +118,30 @@ void delete(int index) async {
       tanggal: tanggalC.text,
     );
 
+    print("Tanggal: ${tanggalC.text}");
+    print("Jam: ${waktuC.text}");
+
+final jadwal = DateFormat(
+  "dd-MM-yyyy HH:mm",
+).parse(
+  "${tanggalC.text} ${waktuC.text}",
+);
+
+print("Tanggal input : ${tanggalC.text}");
+print("Jam input     : ${waktuC.text}");
+print("Jadwal        : $jadwal");
+print("Sekarang      : ${DateTime.now()}");
+print("Selisih       : ${jadwal.difference(DateTime.now()).inSeconds} detik");
+
+await NotificationService.scheduleNotification(
+  id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
+  title: "Agenda Hari Ini",
+  body: judulC.text,
+  dateTime: jadwal,
+);
+
+    print("Notifikasi berhasil dijadwalkan");
+
     await load();
 
     Navigator.pop(context); // tutup form
@@ -144,14 +176,17 @@ void delete(int index) async {
       },
     );
 
-  } catch (e) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text("Gagal menyimpan: $e"),
-        backgroundColor: Colors.red,
-      ),
-    );
-  }
+  } catch (e, s) {
+  print("ERROR: $e");
+  print(s);
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text("Gagal menyimpan: $e"),
+      backgroundColor: Colors.red,
+    ),
+  );
+}
 },
         );
       },
@@ -181,6 +216,19 @@ void edit(int index) {
               waktuC.text,
               tanggalC.text,
             );
+
+            await NotificationService.cancelNotification(item["id"]);
+
+final jadwal = DateTime.parse(
+  "${tanggalC.text} ${waktuC.text}:00",
+);
+
+await NotificationService.scheduleNotification(
+  id: item["id"],
+  title: "Pengingat MPASI",
+  body: judulC.text,
+  dateTime: jadwal,
+);
 
             await load(); // refresh dari DB (WAJIB)
 

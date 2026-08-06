@@ -11,6 +11,7 @@ class DetailMPASIPersonal extends StatelessWidget {
   final String usia;
   final String nutrisi;
   final String tekstur;
+  final String porsi;
 
   const DetailMPASIPersonal({
     super.key,
@@ -21,6 +22,7 @@ class DetailMPASIPersonal extends StatelessWidget {
     required this.usia,
     required this.nutrisi,
     required this.tekstur,
+    required this.porsi,
   });
 
   @override
@@ -58,87 +60,116 @@ class DetailMPASIPersonal extends StatelessWidget {
             children: [
 
               // ================= HERO IMAGE (lebih clean) =================
-              ClipRRect(
-                borderRadius: BorderRadius.circular(25),
-                child: Stack(
-                  children: [
-                    Container(
-                      height: 210,
-                      width: double.infinity,
-                      color: Colors.white,
-                      child: image.isNotEmpty
-                          ? Image.asset(image, fit: BoxFit.cover)
-                          : const Icon(Icons.fastfood, size: 70, color: Color(0xFF91B4D0)),
-                    ),
-
-                    // gradient biar lebih soft
-                    Container(
-                      height: 210,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [
-                            Colors.black.withOpacity(0.35),
-                            Colors.transparent,
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    // badge usia (lebih elegan)
-                    Positioned(
-                      bottom: 12,
-                      left: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          "👶 $usia",
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF2D3E4E),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+Container(
+  width: double.infinity,
+  padding: const EdgeInsets.all(22),
+  decoration: BoxDecoration(
+    gradient: const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [
+        Color(0xFF4A90E2), // Biru terang yang mencolok
+        Color(0xFF2C3E50), // Biru gelap elegan (Navy)
+      ],
+    ),
+    borderRadius: BorderRadius.circular(26),
+    boxShadow: [
+      BoxShadow(
+        color: const Color(0xFF4A90E2).withOpacity(0.4),
+        blurRadius: 20,
+        offset: const Offset(0, 10),
+      ),
+    ],
+  ),
+  child: Stack(
+    children: [
+      Positioned(
+        right: -30,
+        top: -30,
+        child: Container(
+          width: 120,
+          height: 120,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.12),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+      Positioned(
+        bottom: -40,
+        right: 20,
+        child: Container(
+          width: 80,
+          height: 80,
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.06),
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.restaurant_menu_rounded, size: 14, color: Colors.white),
+                SizedBox(width: 6),
+                Text(
+                  "Rekomendasi MPASI",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.3,
+                  ),
                 ),
-              ),
-
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              height: 1.3,
+              shadows: [
+                Shadow(color: Colors.black26, offset: Offset(0, 2), blurRadius: 4),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _headerChip("👶 $usia"),
+              _headerChip("🥕 $nutrisi"),
+              _headerChip("🥣 $tekstur"),
+              _headerChip("🍽️ $porsi"),
+            ],
+          ),
+        ],
+      ),
+    ],
+  ),
+),
               const SizedBox(height: 14),
-
-              // ================= TITLE =================
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF2D3E4E),
-                ),
-              ),
-
-              const SizedBox(height: 14),
-
-              // ================= BADGES (lebih rapi column bukan row penuh rame) =================
-              Row(
-                children: [
-                  _miniBadge("🥕 Nutrisi", nutrisi, const Color(0xFFFFC107)),
-                  const SizedBox(width: 10),
-                  _miniBadge("🥣 Tekstur", tekstur, const Color(0xFF4CAF50)),
-                ],
-              ),
-
-              const SizedBox(height: 18),
-
+              
               // ================= SECTIONS =================
               _buildBahanSection(context, bahan),
               const SizedBox(height: 12),
 
-              _section("👩‍🍳 Cara Masak", caraMasak),
+              _buildCaraMasakSection(caraMasak),
 
               const SizedBox(height: 28),
               
@@ -170,6 +201,7 @@ class DetailMPASIPersonal extends StatelessWidget {
                         usia: usia,
                         nutrisi: nutrisi,
                         tekstur: tekstur,
+                        porsi: porsi,
                       );
 
                       print("USER ID = $userId");
@@ -219,100 +251,289 @@ class DetailMPASIPersonal extends StatelessWidget {
     );
   }
 Widget _buildBahanSection(BuildContext context, String bahan) {
-  List<String> items =
-      bahan.split(",").map((e) => e.trim()).toList();
+  final items = bahan
+      .split(RegExp(r'[,\n]+'))
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
+
+  final colors = [
+    const Color(0xFFFFB74D), // Orange
+    const Color(0xFF81C784), // Green
+    const Color(0xFF64B5F6), // Blue
+    const Color(0xFFE57373), // Pink
+    const Color(0xFFBA68C8), // Purple
+    const Color(0xFFFFD54F), // Amber
+  ];
 
   return Container(
     width: double.infinity,
-    padding: const EdgeInsets.all(15),
+    padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: const Color(0xFFF1F1F1)),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: const Color(0xFFF1F1F1),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.05),
+          blurRadius: 12,
+          offset: const Offset(0, 4),
+        ),
+      ],
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          "🍽️ Bahan-Bahan",
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF91B4D0),
-          ),
-        ),
-        const SizedBox(height: 10),
 
-        ...items.map(
-          (e) => Container(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 10,
-              vertical: 8,
+        /// HEADER
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF3E0),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.kitchen_rounded,
+                color: Color(0xFFFFA726),
+                size: 18,
+              ),
             ),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF7FBFF),
-              borderRadius: BorderRadius.circular(12),
+
+            const SizedBox(width: 10),
+
+            const Text(
+              "Bahan-Bahan",
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D3142),
+              ),
             ),
-            child: Row(
-              children: [
-                const Text(
-                  "• ",
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+
+            const Spacer(),
+
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFF91B4D0).withOpacity(.12),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                "${items.length} Item",
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF91B4D0),
                 ),
-                Expanded(
-                  child: Text(
-                    e.replaceAll("\n", " ").trim(),
-                    style: const TextStyle(
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+
+        /// GRID
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: items.length,
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            mainAxisExtent: 52,
           ),
+          itemBuilder: (context, index) {
+            final color = colors[index % colors.length];
+
+            return Container(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: color.withOpacity(.12),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: color.withOpacity(.35),
+                ),
+              ),
+              child: Text(
+                items[index],
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF3F414E),
+                  height: 1.25,
+                ),
+              ),
+            );
+          },
         ),
       ],
     ),
   );
 }
   // ================= SECTION CARD =================
-  Widget _section(String title, String content) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF1F1F1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF91B4D0),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            content,
-            style: const TextStyle(
-              fontSize: 13.5,
-              height: 1.5,
-              color: Colors.black87,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+Widget _buildCaraMasakSection(String caraMasak) {
+  final steps = caraMasak
+      .split(RegExp(r'\n+'))
+      .map((e) => e.trim())
+      .where((e) => e.isNotEmpty)
+      .toList();
 
+  final colors = [
+    const Color(0xFFFFB74D), // Orange
+    const Color(0xFF81C784), // Hijau
+    const Color(0xFF64B5F6), // Biru
+    const Color(0xFFE57373), // Pink
+    const Color(0xFFBA68C8), // Ungu
+    const Color(0xFFFFD54F), // Kuning
+  ];
+
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: const Color(0xFFF1F1F1)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.04),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE8F5E9),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.soup_kitchen_rounded,
+                color: Color(0xFF66BB6A),
+                size: 18,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text(
+              "Cara Memasak",
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D3142),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+
+        ...List.generate(steps.length, (index) {
+          final color = colors[index % colors.length];
+
+          // Membersihkan nomor bawaan teks jika ada (misal: "1. Cuci...") agar tidak double dengan nomor urut otomatis
+          final cleanStepText = steps[index].replaceFirst(RegExp(r'^\d+\.\s*'), '');
+
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.08),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: color.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Nomor Urut Langkah (Minimalis & Rapi, Menggantikan kotak besar sebelumnya)
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withOpacity(0.4),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    "${index + 1}",
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(width: 12),
+
+                // Teks Langkah Memasak
+                Expanded(
+                  child: Text(
+                    cleanStepText,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.45,
+                      fontWeight: FontWeight.w500,
+                      color: Color(0xFF3F414E),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
+      ],
+    ),
+  );
+}
+Widget _headerChip(String text) {
+  return Container(
+    padding: const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 6,
+    ),
+    decoration: BoxDecoration(
+      color: Colors.white.withOpacity(.22),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.w600,
+        fontSize: 12,
+      ),
+    ),
+  );
+}
   // ================= MINI BADGE =================
   Widget _miniBadge(String label, String value, Color color) {
     return Expanded(

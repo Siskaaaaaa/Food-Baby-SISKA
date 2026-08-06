@@ -236,13 +236,13 @@ Future<void> loadUser() async {
                           ),
                         );
                       },
-                      child: _buildStatCard(
-                        "Monitoring Balita",
-                        "12",
-                        Icons.people_alt_rounded,
-                        primaryBlue,
-                        primaryBlue.withOpacity(0.1),
-                      ),
+child: _buildStatCard(
+  "Monitoring Balita",
+  null,
+  Icons.people_alt_rounded,
+  primaryBlue,
+  primaryBlue.withOpacity(0.1),
+),
                     ),
 
                     GestureDetector(
@@ -254,13 +254,13 @@ Future<void> loadUser() async {
                           ),
                         );
                       },
-                      child: _buildStatCard(
-                        "Chat",
-                        "5",
-                        Icons.chat_bubble_rounded,
-                        accentPeach,
-                        softPeach,
-                      ),
+                     child: _buildStatCard(
+  "Chat",
+  null,
+  Icons.chat_bubble_rounded,
+  accentPeach,
+  softPeach,
+),
                     ),        
                     GestureDetector(
                       onTap: () {
@@ -290,7 +290,7 @@ Future<void> loadUser() async {
                       },
                       child: _buildStatCard(
                         "Agenda",
-                        "3",
+                        null,
                         Icons.calendar_today_rounded,
                         accentPeach,
                         softPeach,
@@ -356,44 +356,48 @@ Future<void> loadUser() async {
     );
   }
 
-  Widget _buildStatCard(
-    String title,
-    String value,
-    IconData icon,
-    Color color,
-    Color bgColor,
-  ) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: 10,
-        horizontal: 8,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.blueGrey.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+Widget _buildStatCard(
+  String title,
+  String? value,
+  IconData icon,
+  Color color,
+  Color bgColor,
+) {
+  return Container(
+    padding: const EdgeInsets.symmetric(
+      vertical: 10,
+      horizontal: 8,
+    ),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.blueGrey.withOpacity(0.06),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(12),
           ),
-        ],
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: bgColor,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(
-              icon,
-              color: color,
-              size: 20,
-            ),
+          child: Icon(
+            icon,
+            color: color,
+            size: 20,
           ),
+        ),
+
+        const SizedBox(height: 10),
+
+        if (value != null && value.isNotEmpty) ...[
           Text(
             value,
             style: TextStyle(
@@ -402,18 +406,22 @@ Future<void> loadUser() async {
               color: color,
             ),
           ),
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: Colors.black54,
-            ),
-          ),
+          const SizedBox(height: 6),
         ],
-      ),
-    );
-  }
+
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            color: Colors.black54,
+          ),
+        ),
+      ],
+    ),
+  );
+}
 
   Widget _buildPatientItem({
     required String name,

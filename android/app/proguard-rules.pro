@@ -1,0 +1,7 @@
+-keepattributes Signature
+-keepattributes Annotation
+-keep class com.google.gson.** { *; }
+-keepclassmembers class com.google.gson.** { *; }
+-keepattributes EnclosingMethod,InnerClasses
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken

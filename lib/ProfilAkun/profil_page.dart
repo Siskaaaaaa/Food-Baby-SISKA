@@ -319,21 +319,58 @@ Future<void> uploadProfile(File image) async {
             ),
             child: Column(
               children: [
-                GestureDetector(
-                  onTap: pilihFoto,
-                  child: CircleAvatar(
-                    radius: 50,
-                    backgroundImage: _selectedImage != null
-                        ? FileImage(_selectedImage!)
-                        : (user!['photo_url'] != null &&
-                                user!['photo_url'].toString().isNotEmpty)
-                            ? NetworkImage(
-                                "${ApiService.baseUrl}/uploads/profile/${user!['photo_url']}?t=${DateTime.now().millisecondsSinceEpoch}",
-                                )
-                            : const AssetImage("assets/images/Bayi.jpg")
-                                as ImageProvider,
-                  ),
-                ),
+GestureDetector(
+  onTap: pilihFoto,
+  child: Stack(
+    clipBehavior: Clip.none,
+    children: [
+      CircleAvatar(
+        radius: 50,
+        backgroundImage: _selectedImage != null
+            ? FileImage(_selectedImage!)
+            : (user!['photo_url'] != null &&
+                    user!['photo_url'].toString().isNotEmpty)
+                ? NetworkImage(
+                    "${ApiService.baseUrl}/uploads/profile/${user!['photo_url']}?t=${DateTime.now().millisecondsSinceEpoch}",
+                  )
+                : const AssetImage("assets/images/Bayi.jpg")
+                    as ImageProvider,
+      ),
+
+      Positioned(
+        right: -2,
+        bottom: -2,
+        child: Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(
+            color: const Color(0xFF6C9DCB),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: Colors.white,
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(
+            (_selectedImage != null ||
+                    (user!['photo_url'] != null &&
+                        user!['photo_url'].toString().isNotEmpty))
+                ? Icons.edit
+                : Icons.camera_alt,
+            color: Colors.white,
+            size: 18,
+          ),
+        ),
+      ),
+    ],
+  ),
+),
                 const SizedBox(height: 16),
                 Text(user!['name'] ?? 'Pengguna', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                 Text("Bergabung sejak ${user!['created_at'] ?? '-'}", style: const TextStyle(color: Colors.grey)),

@@ -168,11 +168,11 @@ class _BabyFormPageState extends State<BabyFormPage> {
                 onTap: () async {
                   final picked = await showDatePicker(
                     context: context,
+                    locale: const Locale('id', 'ID'),
                     initialDate: DateTime.now(),
                     firstDate: DateTime(2000),
                     lastDate: DateTime.now(),
                   );
-
                   if (picked != null) {
                     setState(() {
                       tanggalLahir = picked;
@@ -207,10 +207,19 @@ class _BabyFormPageState extends State<BabyFormPage> {
                 lilaC,
                 keyboard: TextInputType.number,
               ),
-              buildInput("Alergi", "Masukkan Alergi", alergiC),
+buildInput(
+  "Alergi Bahan Makanan",
+  "Masukkan alergi atau '-' jika tidak ada",
+  alergiC,
+),
 
-              buildInput("Preferensi", "Masukkan Preferensi", preferensiC),
+buildInput(
+  "Makanan yang Disukai",
+  "Masukkan preferensi atau '-' jika tidak ada",
+  preferensiC,
+),
 
+const SizedBox(height: 20),
               const SizedBox(height: 20),
 
               ElevatedButton(

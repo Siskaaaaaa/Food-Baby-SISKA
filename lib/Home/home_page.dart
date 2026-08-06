@@ -156,23 +156,7 @@ Future<void> _getDataBayi() async {
                         color: Color(0xFF2C435A),
                       ),
                     ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.03),
-                            blurRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: IconButton(
-                        icon: const Icon(Iconsax.notification, color: Color(0xFF6C9DCB)),
-                        onPressed: () {},
-                      ),
-                    ),
-                  ],
+                                      ],
                 ),
                 const SizedBox(height: 24),
 

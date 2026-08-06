@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:rekomendasimpasi/Artikel/Artikel_page.dart';
 import 'package:rekomendasimpasi/Home/home_page.dart';
+import 'package:rekomendasimpasi/ProfilAkun/profil_page.dart';
 import 'package:rekomendasimpasi/profil_bayi/edit_baby_page.dart';
 import 'package:rekomendasimpasi/profil_bayi/riwayat_pertumbuhan_page.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
@@ -282,14 +284,31 @@ Row(
             label: "Data Baby",
             active: true,
           ),
-          const _NavItem(
-            icon: Iconsax.document,
-            label: "Artikel",
-          ),
-          const _NavItem(
-            icon: Iconsax.user,
-            label: "Profil",
-          ),
+          _NavItem(
+  icon: Iconsax.document,
+  label: "Artikel",
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ArtikelPage(),
+      ),
+    );
+  },
+),
+
+          _NavItem(
+  icon: Iconsax.user,
+  label: "Profil",
+  onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const ProfilPage(),
+      ),
+    );
+  },
+),
         ],
       ),
     );

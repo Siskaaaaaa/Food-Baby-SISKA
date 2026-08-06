@@ -15,13 +15,127 @@ class _DataAhliGiziPageState extends State<DataAhliGiziPage> {
   final TextEditingController noHpController = TextEditingController();
   final TextEditingController tempatKerjaController = TextEditingController();
   final TextEditingController alamatController = TextEditingController();
-  final TextEditingController desaController = TextEditingController();
   final TextEditingController rtController = TextEditingController();
   final TextEditingController rwController = TextEditingController();
-  final TextEditingController kecamatanController = TextEditingController();
-  final TextEditingController kotaController = TextEditingController();
+  final TextEditingController kotaController =
+    TextEditingController(text: "Kabupaten Brebes");
 
+List kecamatanList = [];
+List desaList = [];
+
+String? selectedKecamatan;
+String? selectedDesa;
+int? selectedKecamatanId;
   final Color primaryBlue = const Color(0xFF6C9DCB);
+
+@override
+void initState() {
+  super.initState();
+
+  loadData();
+}
+
+Future<void> loadData() async {
+  await getKecamatan();
+  await loadUser();
+}
+
+Future<void> loadUser() async {
+
+  final prefs = await SharedPreferences.getInstance();
+
+  int? userId = prefs.getInt("user_id");
+
+  if (userId == null) return;
+
+  final response = await http.get(
+    Uri.parse("${ApiService.profile}?user_id=$userId"),
+  );
+
+  if (response.statusCode != 200) return;
+
+  final data = jsonDecode(response.body);
+
+  setState(() {
+
+    noHpController.text = data["no_hp"] ?? "";
+
+    tempatKerjaController.text =
+        data["tempat_kerja"] ?? "";
+
+    alamatController.text =
+        data["alamat"] ?? "";
+
+    rtController.text =
+        data["rt"] ?? "";
+
+    rwController.text =
+        data["rw"] ?? "";
+
+    selectedKecamatan =
+        data["kecamatan"];
+
+  });
+
+  final kecamatan = kecamatanList.firstWhere(
+    (e) =>
+        e["nama_kecamatan"]
+            .toString()
+            .toLowerCase() ==
+        selectedKecamatan!
+            .toLowerCase(),
+    orElse: () => null,
+  );
+
+  if (kecamatan != null) {
+
+    selectedKecamatanId = kecamatan["id"];
+
+    await getDesa(selectedKecamatanId!);
+
+    setState(() {
+
+      selectedDesa = data["desa"];
+
+    });
+
+  }
+
+}
+Future<void> getKecamatan() async {
+
+  final response = await http.get(
+    Uri.parse("${ApiService.baseUrl}/api/kecamatan"),
+  );
+
+  if (response.statusCode == 200) {
+
+    setState(() {
+
+      kecamatanList = jsonDecode(response.body);
+
+    });
+
+  }
+
+}
+Future<void> getDesa(int kecamatanId) async {
+
+  final response = await http.get(
+    Uri.parse("${ApiService.baseUrl}/api/desa/$kecamatanId"),
+  );
+
+  if (response.statusCode == 200) {
+
+    setState(() {
+
+      desaList = jsonDecode(response.body);
+
+    });
+
+  }
+
+}
 Future<void> simpanData() async {
   try {
     final prefs = await SharedPreferences.getInstance();
@@ -44,11 +158,11 @@ Future<void> simpanData() async {
         "no_hp": noHpController.text,
         "tempat_kerja": tempatKerjaController.text,
         "alamat": alamatController.text,
-        "desa": desaController.text,
         "rt": rtController.text,
         "rw": rwController.text,
-        "kecamatan": kecamatanController.text,
-        "kota": kotaController.text,
+        "desa": selectedDesa ?? "",
+        "kecamatan": selectedKecamatan ?? "",
+        "kota": "Kabupaten Brebes",
       }),
     );
 
@@ -117,16 +231,7 @@ Future<void> simpanData() async {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                "Informasi Pribadi",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
+            
               _buildTextField(
                 controller: noHpController,
                 label: "Nomor HP",
@@ -137,18 +242,50 @@ Future<void> simpanData() async {
                 label: "Tempat Kerja / Instansi",
                 icon: Icons.local_hospital_outlined,
               ),
-              _buildTextField(
-                controller: alamatController,
-                label: "Alamat",
-                icon: Icons.location_on_outlined,
-                maxLines: 2,
-              ),
+             _buildTextField(
+  controller: alamatController,
+  label: "Alamat",
+  icon: Icons.location_on_outlined,
+  maxLines: 2,
+),
 
-              _buildTextField(
-                controller: desaController,
-                label: "Desa",
-                icon: Icons.home_outlined,
-              ),
+_buildTextField(
+  controller: kotaController,
+  label: "Kabupaten",
+  icon: Icons.map_outlined,
+  readOnly: true,
+),
+
+buildDropdown(
+  label: "Kecamatan",
+  value: selectedKecamatan,
+  items: kecamatanList,
+  onChanged: (value) {
+    final data = kecamatanList.firstWhere(
+      (item) => item['nama_kecamatan'] == value,
+    );
+
+    setState(() {
+      selectedKecamatan = value;
+      selectedKecamatanId = data['id'];
+      selectedDesa = null;
+      desaList.clear();
+    });
+
+    getDesa(selectedKecamatanId!);
+  },
+),
+
+buildDropdown(
+  label: "Desa",
+  value: selectedDesa,
+  items: desaList,
+  onChanged: (value) {
+    setState(() {
+      selectedDesa = value;
+    });
+  },
+),
 
               Row(
                 children: [
@@ -168,18 +305,6 @@ Future<void> simpanData() async {
                     ),
                   ),
                 ],
-              ),
-
-              _buildTextField(
-                controller: kecamatanController,
-                label: "Kecamatan",
-                icon: Icons.location_city_outlined,
-              ),
-
-              _buildTextField(
-                controller: kotaController,
-                label: "Kota / Kabupaten",
-                icon: Icons.map_outlined,
               ),
 
               const SizedBox(height: 25),
@@ -214,42 +339,75 @@ Future<void> simpanData() async {
     );
   }
 
-  Widget _buildTextField({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-    int maxLines = 1,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: TextField(
-        controller: controller,
-        maxLines: maxLines,
-        decoration: InputDecoration(
-          prefixIcon: Icon(
-            icon,
-            color: Colors.grey[600],
-          ),
-          labelText: label,
-          filled: true,
-          fillColor: Colors.grey[100],
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide(
-              color: primaryBlue,
-              width: 1.5,
-            ),
+  Widget buildDropdown({
+  required String label,
+  required String? value,
+  required List items,
+  required Function(String?) onChanged,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: DropdownButtonFormField<String>(
+      value: value,
+      decoration: InputDecoration(
+        prefixIcon: const Icon(Icons.location_on_outlined),
+        labelText: label,
+        filled: true,
+        fillColor: Colors.grey[100],
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      ),
+      items: items.map<DropdownMenuItem<String>>((item) {
+        return DropdownMenuItem<String>(
+          value: item['nama_kecamatan'] ?? item['nama_desa'],
+          child: Text(item['nama_kecamatan'] ?? item['nama_desa']),
+        );
+      }).toList(),
+      onChanged: onChanged,
+    ),
+  );
+}
+
+Widget _buildTextField({
+  required TextEditingController controller,
+  required String label,
+  required IconData icon,
+  int maxLines = 1,
+  bool readOnly = false,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 16),
+    child: TextField(
+      controller: controller,
+      readOnly: readOnly,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        prefixIcon: Icon(
+          icon,
+          color: Colors.grey[600],
+        ),
+        labelText: label,
+        filled: true,
+        fillColor: Colors.grey[100],
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(
+            color: primaryBlue,
+            width: 1.5,
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

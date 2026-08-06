@@ -24,14 +24,8 @@ late Future<List<dynamic>> artikelFuture;
 
 
 Future<List<dynamic>> loadArtikel() async {
-  final prefs = await SharedPreferences.getInstance();
-  final userId = prefs.getInt('user_id');
 
-  print("USER ID = $userId");
-
-  if (userId == null) return [];
-
-  final data = await ApiService.getArtikelByUser(userId);
+  final data = await ApiService.getArtikel();
 
   print("DATA ARTIKEL = $data");
 

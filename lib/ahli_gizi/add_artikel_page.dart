@@ -8,7 +8,6 @@ class AddArtikelPage extends StatefulWidget {
   final Artikel? artikel;
   final int nutritionistId;
   
-
   const AddArtikelPage({
     super.key,
     required this.nutritionistId,

@@ -6,8 +6,8 @@ import 'package:rekomendasimpasi/ahli_gizi/Tampilan_artikel.dart';
 import 'dart:io';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.1.9:5000";
-
+  static const String baseUrl = "http://192.168.110.27:5000";
+  //https://dev.freelancee.my.id
   // ================= AUTH =================
   static const String login = "$baseUrl/api/login";
   static const String register = "$baseUrl/api/register";
@@ -430,6 +430,7 @@ static Future<bool> updateArtikel(
     required String usia,
     required String nutrisi,
     required String tekstur,
+    required String porsi,
   }) async {
     try {
       final response = await http.post(

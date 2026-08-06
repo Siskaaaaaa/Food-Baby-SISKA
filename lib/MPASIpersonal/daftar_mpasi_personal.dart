@@ -12,153 +12,226 @@ class DaftarMPASIPersonal extends StatelessWidget {
 
   const DaftarMPASIPersonal({super.key, required this.mpasiList});
 
-  // ===================== Fungsi fetch detail menu dari Flask =====================
-Future<Map<String, dynamic>?> fetchDetailMenu(String title) async {
-  try {
-    final encodedTitle = Uri.encodeComponent(title.trim());
+  Future<Map<String, dynamic>?> fetchDetailMenu(String title) async {
+    try {
+      final encodedTitle = Uri.encodeComponent(title.trim());
+      final url = Uri.parse(ApiService.detailMpasiUrl(encodedTitle));
+      final response = await http.get(url);
 
-    final url = Uri.parse(ApiService.detailMpasiUrl(encodedTitle));
-    final response = await http.get(url);
-
-    if (response.statusCode == 200) {
-      final jsonData = jsonDecode(response.body);
-      if (jsonData['status'] == true) {
-        return jsonData['data'];
+      if (response.statusCode == 200) {
+        final jsonData = jsonDecode(response.body);
+        if (jsonData['status'] == true) {
+          return jsonData['data'];
+        }
       }
+    } catch (e) {
+      debugPrint('Error fetch detail: $e');
     }
-  } catch (e) {
-    debugPrint('Error fetch detail: $e');
+    return null;
   }
-  return null;
-}
 
-@override
+  @override
   Widget build(BuildContext context) {
-
-    print(mpasiList.first);
-
     return Scaffold(
-      backgroundColor: const Color(0xFF91B4D0),
+      backgroundColor: const Color(0xFF7FAFD1),
       body: SafeArea(
         child: Column(
           children: [
-            // ===== APPBAR MANUAL TETAP SAMA =====
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-              child: Row(
+            // ===== HEADER / APPBAR DENGAN GRADASI & DEKORASI MODERN =====
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF8AB6E1),
+                    Color(0xFF5C93C4),
+                  ],
+                ),
+              ),
+              child: Stack(
                 children: [
-                  InkWell(
-                    onTap: () => Navigator.pop(context),
-                    borderRadius: BorderRadius.circular(15),
+                  // Dekorasi lingkaran transparan
+                  Positioned(
+                    right: -25,
+                    top: -25,
                     child: Container(
-                      width: 45,
-                      height: 45,
+                      width: 90,
+                      height: 90,
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 8,
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 18,
-                        color: Color(0xFF2D3748),
+                        color: Colors.white.withOpacity(0.1),
+                        shape: BoxShape.circle,
                       ),
                     ),
                   ),
-
-                  const SizedBox(width: 15),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Rencana MPASI",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.grey.shade800,
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          width: 45,
+                          height: 45,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.3),
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 18,
+                            color: Colors.white,
                           ),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          "${mpasiList.length} Menu tersedia untuk bayi Anda",
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
+                      ),
+
+                      const SizedBox(width: 15),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Rencana MPASI",
+                              style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              "${mpasiList.length} Menu tersedia untuk bayi Anda",
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.85),
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // TOMBOL REKAP BAHAN
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () async {
+                            final prefs = await SharedPreferences.getInstance();
+                            final userId = prefs.getInt('user_id');
+
+                            if (userId == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("User belum login")),
+                              );
+                              return;
+                            }
+
+                            final data = generateDailyShoppingList();
+
+                            final response = await http.post(
+                              Uri.parse("${ApiService.baseUrl}/save_rekap_bahan"),
+                              headers: {"Content-Type": "application/json"},
+                              body: jsonEncode({
+                                "user_id": userId,
+                                "rekap": data,
+                              }),
+                            );
+
+                            if (response.statusCode == 200) {
+                              final getResponse = await http.get(
+                                Uri.parse("${ApiService.baseUrl}/get_rekap_bahan/$userId"),
+                              );
+
+                              if (getResponse.statusCode == 200) {
+                                final List<dynamic> json = jsonDecode(getResponse.body);
+                                final List<Map<String, dynamic>> dataServer =
+                                    json.map((e) => Map<String, dynamic>.from(e)).toList();
+
+                                if (!context.mounted) return;
+
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => RekapBahanMPASI(data: dataServer),
+                                  ),
+                                );
+                              } else {
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text("Gagal mengambil data rekap")),
+                                );
+                              }
+                            } else {
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("Gagal simpan rekap")),
+                              );
+                            }
+                          },
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFF9D80),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.15),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.shopping_bag_rounded, size: 16, color: Colors.white),
+                                SizedBox(width: 6),
+                                Text(
+                                  "Rekap",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
-ElevatedButton.icon(
-  onPressed: () async {
-    final prefs = await SharedPreferences.getInstance();
-    final userId = prefs.getInt('user_id');
 
-    if (userId == null) return;
-
-    // 1. GENERATE DATA DARI LIST
-    final data = generateDailyShoppingList();
-
-    // 2. SIMPAN KE DATABASE
-    final response = await http.post(
-      Uri.parse("${ApiService.baseUrl}/save_rekap_bahan"),
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: jsonEncode({
-        "user_id": userId,
-        "rekap": data,
-      }),
-    );
-
-    // 3. CEK RESPONSE
-    if (response.statusCode == 200) {
-
-      if (!context.mounted) return;
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => RekapBahanMPASI(data: data),
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Gagal simpan rekap")),
-      );
-    }
-  },
-  icon: const Icon(Icons.shopping_cart),
-  label: const Text("Rekap Bahan"),
-),            
-             // ===== LIST VIEW DENGAN CARD MODERN =====
+            // ===== ISI LIST MENU DENGAN CARD MODERN =====
             Expanded(
               child: Container(
                 decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+                  color: Color(0xFFFDF6F0),
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(32),
+                    topRight: Radius.circular(32),
+                  ),
                 ),
                 child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   itemCount: mpasiList.length,
                   itemBuilder: (context, index) {
                     final mpasi = mpasiList[index];
-                    print(mpasi);
 
-                    return _buildMenuButton(
+                    return _buildMenuCard(
                       context: context,
                       nomorHari: index + 1,
                       mpasiData: mpasi,
-                    );                    
+                    );
                   },
                 ),
               ),
@@ -169,225 +242,178 @@ ElevatedButton.icon(
     );
   }
 
-
-Widget _buildMenuButton({
-  required BuildContext context,
-  required int nomorHari,
-  required Map<String, dynamic> mpasiData,
-}) {
-  return InkWell(
-    borderRadius: BorderRadius.circular(25),
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => DetailMPASIPersonal(
-            title: mpasiData['menu'] ?? '',
-            image: '',
-            bahan: mpasiData['bahan'] ?? '',
-            caraMasak: mpasiData['cara_masak'] ?? '',
-            usia: mpasiData['usia'] ?? '',
-            nutrisi: mpasiData['nutrisi'] ?? '',
-            tekstur: mpasiData['tekstur'] ?? '',
-          ),
-        ),
-      );
-    },
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 18),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(25),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 12,
-            sigmaY: 12,
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE3F2FD),
-              borderRadius: BorderRadius.circular(25),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.06),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // ICON BULAT
-                Container(
-                  width: 65,
-                  height: 65,
-                  decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 58, 119, 168).withOpacity(0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.restaurant_menu_rounded,
-                    color: Color(0xFF91B4D0),
-                    size: 32,
-                  ),
-                ),
-
-                const SizedBox(width: 15),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Menu Hari ke-$nomorHari",
-                        style: const TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.bold,
-                          color: Color.fromARGB(255, 69, 121, 180),
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF91B4D0).withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          mpasiData['usia'] ?? '',
-                          style: const TextStyle(
-                            color: Color(0xFF2D3748),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      Text(
-                        mpasiData['menu'] ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Color(0xFF4A5568),
-                          fontSize: 14,
-                        ),
-                      ) 
-                    ],
-                  ),
-                ),
-
-                Container(
-                  width: 45,
-                  height: 45,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 6,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_ios_rounded,
-                    size: 18,
-                    color: Color(0xFF91B4D0),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-List<Map<String, dynamic>> generateDailyShoppingList() {
-  List<Map<String, dynamic>> result = [];
-
-  for (int i = 0; i < mpasiList.length; i++) {
-    final mpasi = mpasiList[i];
-
-    String bahan = mpasi['bahan'] ?? '';
-
-    List<String> items = bahan
-        .split(",")
-        .map((e) => e.trim())
-        .where((e) => e.isNotEmpty)
-        .toList();
-
-    result.add({
-  "id": mpasi['id']?.toString() ?? "",
-  "hari": i + 1,
-  "menu": mpasi['menu'] ?? '',
-  "bahan": items,
-  "created_at": DateTime.now().toIso8601String(),
-});
-  }
-
-  return result;
-}
-
-  // Widget ini menggantikan mpasiCard Anda tanpa mengubah logika navigasi
-  Widget _buildModernCard({
+  // Card Menu Harian yang Lebih Kaya Informasi & Estetik
+  Widget _buildMenuCard({
     required BuildContext context,
-    required String title,
-    required String usia,
-    required String bahan,
+    required int nomorHari,
     required Map<String, dynamic> mpasiData,
   }) {
+    // Variasi warna aksen kartu berdasarkan hari agar terlihat berwarna-warni & hidup
+    final accentColors = [
+      const Color(0xFFFFB74D), // Orange
+      const Color(0xFF81C784), // Hijau
+      const Color(0xFF64B5F6), // Biru
+      const Color(0xFFE57373), // Pink
+      const Color(0xFFBA68C8), // Ungu
+    ];
+    final color = accentColors[(nomorHari - 1) % accentColors.length];
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFF1F1F1)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
         ],
       ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        leading: Container(
-          width: 50, height: 50,
-          decoration: BoxDecoration(color: const Color(0xFFFFDAB9), borderRadius: BorderRadius.circular(12)),
-          child: const Icon(Icons.restaurant, color: Colors.white),
-        ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(usia, style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-            if (bahan.isNotEmpty) Text("Nutrisi: $bahan", style: TextStyle(fontSize: 11, color: Colors.blue.shade300)),
-          ],
-        ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        onTap: () {
-          // FUNGSIONALITAS NAVIGASI TETAP SAMA
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => DetailMPASIPersonal(
-                title: title,
-                image: '', // Sesuaikan jika ada field gambar
-                bahan: mpasiData['bahan'] ?? '',
-                caraMasak: mpasiData['cara_masak'] ?? '',
-                usia: mpasiData['usia'] ?? '',
-                nutrisi: mpasiData['nutrisi'] ?? '',
-                tekstur: mpasiData['tekstur'] ?? '',
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => DetailMPASIPersonal(
+                  title: mpasiData['menu'] ?? '',
+                  image: '',
+                  bahan: mpasiData['bahan'] ?? '',
+                  caraMasak: mpasiData['cara_masak'] ?? '',
+                  usia: mpasiData['usia'] ?? '',
+                  nutrisi: mpasiData['nutrisi'] ?? '',
+                  tekstur: mpasiData['tekstur'] ?? '',
+                  porsi: mpasiData['porsi'] is double
+                    ? mpasiData['porsi'].toInt().toString()
+                    : mpasiData['porsi']?.toString() ?? '',
+                ),
               ),
+            );
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(22),
+            child: Row(
+              children: [
+                // Garis Aksen Vertikal Berwarna di Pinggir Kiri Card
+                Container(
+                  width: 6,
+                  height: 110,
+                  color: color,
+                ),
+
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Baris Atas: Label Hari & Badge Usia
+                        Row(
+                          children: [
+                            Text(
+                              "Hari ke-$nomorHari",
+                              style: TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                                color: color,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: color.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                mpasiData['usia'] ?? '',
+                                style: TextStyle(
+                                  color: color,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Judul Menu Makanan
+                        Text(
+                          mpasiData['menu'] ?? '',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Color(0xFF2D3142),
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            height: 1.3,
+                          ),
+                        ),
+
+                        const SizedBox(height: 10),
+
+                        // Informasi Tambahan Singkat (Nutrisi / Tekstur)
+                        Row(
+                          children: [
+                            const Icon(Icons.eco_rounded, size: 13, color: Colors.grey),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                mpasiData['nutrisi'] ?? '-',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: Colors.grey[600],
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
+  }
+
+  List<Map<String, dynamic>> generateDailyShoppingList() {
+    List<Map<String, dynamic>> result = [];
+
+    for (int i = 0; i < mpasiList.length; i++) {
+      final mpasi = mpasiList[i];
+      String bahan = mpasi['bahan'] ?? '';
+
+      List<String> items = bahan
+          .split(",")
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+
+      result.add({
+        "id": mpasi['id']?.toString() ?? "",
+        "hari": i + 1,
+        "menu": mpasi['menu'] ?? '',
+        "bahan": items,
+        "created_at": DateTime.now().toIso8601String(),
+      });
+    }
+
+    return result;
   }
 }

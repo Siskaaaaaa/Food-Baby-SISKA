@@ -24,6 +24,11 @@ class _RekapBahanMPASIState extends State<RekapBahanMPASI> {
   void initState() {
     super.initState();
     loadSavedData();
+
+      print("===== WIDGET.DATA =====");
+      print(widget.data);
+
+      loadSavedData();
   }
   
 
@@ -155,12 +160,16 @@ Future<void> deleteItemFromServer(int id) async {
                 itemBuilder: (context, index) {
                   final e = widget.data[index];
 
-                  print("CREATED_AT RAW: ${e['created_at']}");
-                  print("CREATED_AT CAMEL: ${e['createdAt']}");
+                   print("=================================");
+                    print("ITEM = $e");
+                    print("ID = ${e['id']}");
+                    print("CREATED_AT RAW = ${e['created_at']}");
+                    print("CREATED_AT CAMEL = ${e['createdAt']}");
 
-                  final createdAt = formatTanggal(
-                    e['created_at'] ?? DateTime.now().toIso8601String()
-                  );
+                    final createdAt = formatTanggal(
+                      e['created_at'] ?? DateTime.now().toIso8601String(),
+                    );
+
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 14),
@@ -202,14 +211,14 @@ Future<void> deleteItemFromServer(int id) async {
                               onPressed: () async {
                             final item = widget.data[index];
 
-final idRaw = item['id'];
+                            final idRaw = item['id'];
 
-if (idRaw == null || idRaw.toString().isEmpty) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text("ID kosong / tidak valid")),
-  );
-  return;
-}
+                            if (idRaw == null || idRaw.toString().isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("ID kosong / tidak valid")),
+                              );
+                              return;
+                            }
 
                             final int id = int.parse(idRaw.toString());
 

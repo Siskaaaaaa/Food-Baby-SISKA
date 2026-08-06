@@ -20,69 +20,291 @@ class _DataOrangTuaPageState extends State<DataOrangTuaPage> {
 
   final TextEditingController namaController = TextEditingController();
   final TextEditingController alamatController = TextEditingController();
-  final TextEditingController desaController = TextEditingController();
   final TextEditingController rtController = TextEditingController();
   final TextEditingController rwController = TextEditingController();
-  final TextEditingController kecamatanController = TextEditingController();
-  final TextEditingController kotaController = TextEditingController();
   final TextEditingController noHpController = TextEditingController();
+  final TextEditingController kotaController = TextEditingController(
+  text: "Kabupaten Brebes",
+);
 
-  @override
-  void initState() {
-    super.initState();
-    loadUser();
-  }
+Widget buildDropdown({
+  required String label,
+  required String? value,
+  required List items,
+  required Function(String?) onChanged,
+}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: DropdownButtonFormField<String>(
+      value: value,
 
-  Future<void> loadUser() async {
-    final prefs = await SharedPreferences.getInstance();
-    userId = prefs.getInt('user_id');
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: Colors.grey.shade50,
 
-    if (userId == null) return;
+        prefixIcon: const Icon(
+          Iconsax.location,
+          color: Color(0xFF7AA3C8),
+        ),
 
-    final response = await http.get(
-      Uri.parse("${ApiService.profile}?user_id=$userId"),
-    );
+        labelText: label,
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: BorderSide.none,
+        ),
+      ),
 
-      setState(() {
-        namaController.text = data['name'] ?? '';
-        alamatController.text = data['alamat'] ?? '';
-        desaController.text = data['desa'] ?? '';
-        rtController.text = data['rt'] ?? '';
-        rwController.text = data['rw'] ?? '';
-        kecamatanController.text = data['kecamatan'] ?? '';
-        kotaController.text = data['kota'] ?? '';
-        noHpController.text = data['no_hp'] ?? '';
-      });
+      items: items.map<DropdownMenuItem<String>>((item) {
+
+        return DropdownMenuItem<String>(
+          value: item['nama_kecamatan'] ?? item['nama_desa'],
+          child: Text(
+            item['nama_kecamatan'] ?? item['nama_desa'],
+          ),
+        );
+
+      }).toList(),
+
+      onChanged: onChanged,
+
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return "$label belum dipilih";
+        }
+        return null;
+      },
+    ),
+  );
+}
+
+List kecamatanList = [];
+List desaList = [];
+
+String? selectedKecamatan;
+String? selectedDesa;
+
+int? selectedKecamatanId;
+
+@override
+void initState() {
+  super.initState();
+
+  loadData();
+
+}
+
+Future<void> loadData() async {
+
+  await getKecamatan();
+
+  await loadUser();
+
+}
+
+Future<void> loadUser() async {
+  final prefs = await SharedPreferences.getInstance();
+  userId = prefs.getInt('user_id');
+
+  if (userId == null) return;
+
+  final response = await http.get(
+    Uri.parse("${ApiService.profile}?user_id=$userId"),
+  );
+
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+
+    print("DATA USER:");
+    print(data);
+
+
+    // Format nama agar sama dengan database
+    String? formatNama(String? text) {
+      if (text == null || text.isEmpty) return null;
+
+      return text
+          .trim()
+          .toLowerCase()
+          .split(' ')
+          .map((e) =>
+              e.isNotEmpty
+                  ? e[0].toUpperCase() + e.substring(1)
+                  : e)
+          .join(' ');
     }
-  }
 
-  void simpanData() async {
-    if (_formKey.currentState!.validate()) {
-      final response = await http.post(
-        Uri.parse("${ApiService.updateUser}"),
-        body: {
-          "user_id": userId.toString(),
-          "alamat": alamatController.text,
-          "desa": desaController.text,
-          "rt": rtController.text,
-          "rw": rwController.text,
-          "kecamatan": kecamatanController.text,
-          "kota": kotaController.text,
-          "no_hp": noHpController.text,
-        },
+
+    final namaKecamatan = formatNama(data['kecamatan']);
+    final namaDesa = data['desa']?.toString().trim();
+
+
+    setState(() {
+
+      namaController.text = data['name'] ?? '';
+
+      alamatController.text = data['alamat'] ?? '';
+
+      // Dropdown Kecamatan
+      selectedKecamatan = namaKecamatan;
+
+
+      // Dropdown Desa
+      selectedDesa = namaDesa;
+
+
+      rtController.text = data['rt'] ?? '';
+
+      rwController.text = data['rw'] ?? '';
+
+
+      // Kabupaten otomatis
+      kotaController.text = "Kabupaten Brebes";
+
+
+      noHpController.text = data['no_hp'] ?? '';
+
+    });
+
+
+
+    print("Kecamatan dipilih : $selectedKecamatan");
+
+
+    // Cari ID Kecamatan
+    if (selectedKecamatan != null &&
+        kecamatanList.isNotEmpty) {
+
+
+      final kecamatan = kecamatanList.firstWhere(
+        (item) =>
+            item['nama_kecamatan']
+                .toString()
+                .toLowerCase() ==
+            selectedKecamatan!
+                .toLowerCase(),
+
+        orElse: () => null,
       );
 
-if (response.statusCode == 200) {
-  showMessage("Data orang tua berhasil diperbarui.");
-} else {
-  showMessage("Gagal memperbarui data orang tua.");
-}
+
+      if (kecamatan != null) {
+
+
+        selectedKecamatanId = kecamatan['id'];
+
+
+        print(
+          "ID Kecamatan : $selectedKecamatanId"
+        );
+
+
+        // Ambil desa berdasarkan kecamatan
+        await getDesa(selectedKecamatanId!);
+
+
+
+        setState(() {
+
+          selectedDesa = namaDesa;
+
+        });
+
+
+        print(
+          "Desa dipilih : $selectedDesa"
+        );
+
+      }
+
     }
+
+  }
+}
+Future<void> getDesa(int kecamatanId) async {
+
+
+  final response = await http.get(
+    Uri.parse(
+      "${ApiService.baseUrl}/api/desa/$kecamatanId"
+    ),
+  );
+
+
+  if(response.statusCode == 200){
+
+    setState((){
+
+      desaList = jsonDecode(response.body);
+
+    });
+
   }
 
+}
+
+Future<void> getKecamatan() async {
+
+  final response = await http.get(
+    Uri.parse("${ApiService.baseUrl}/api/kecamatan"),
+  );
+
+
+  if(response.statusCode == 200){
+
+    setState((){
+
+      kecamatanList = jsonDecode(response.body);
+
+    });
+
+  }
+
+}
+
+void simpanData() async {
+  if (_formKey.currentState!.validate()) {
+
+    final response = await http.post(
+      Uri.parse("${ApiService.updateUser}"),
+      body: {
+        "user_id": userId.toString(),
+
+        "alamat": alamatController.text,
+
+        "desa": selectedDesa ?? "",
+
+        "rt": rtController.text,
+        "rw": rwController.text,
+
+        "kecamatan": selectedKecamatan ?? "",
+
+        "kota": "Kabupaten Brebes",
+
+        "no_hp": noHpController.text,
+      },
+    );
+
+
+    if (response.statusCode == 200) {
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const ProfilPage(),
+        ),
+      );
+
+
+    } else {
+
+      showMessage(
+        "Gagal memperbarui data orang tua."
+      );
+
+    }
+  }
+}
   void showMessage(String message) {
   if (!mounted) return;
 
@@ -305,33 +527,87 @@ if (response.statusCode == 200) {
                       controller: namaController,
                       icon: Iconsax.user,
                     ),
+
+                    buildInput(
+                      label: "Kabupaten/Kota",
+                      controller: kotaController,
+                    ),
+
                     buildInput(
                       label: "Alamat",
                       controller: alamatController,
                       icon: Iconsax.location,
                     ),
-                    buildInput(label: "Desa", controller: desaController),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: buildInput(
-                            label: "RT",
-                            controller: rtController,
-                            type: TextInputType.number,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: buildInput(
-                            label: "RW",
-                            controller: rwController,
-                            type: TextInputType.number,
-                          ),
-                        ),
-                      ],
-                    ),
-                    buildInput(label: "Kecamatan", controller: kecamatanController),
-                    buildInput(label: "Kota", controller: kotaController),
+buildDropdown(
+  label: "Kecamatan",
+  value: selectedKecamatan,
+  items: kecamatanList,
+  onChanged: (value){
+
+    final data = kecamatanList.firstWhere(
+      (item)=>item['nama_kecamatan']==value
+    );
+
+
+    setState(() {
+
+      selectedKecamatan = value;
+
+      selectedKecamatanId = data['id'];
+
+      selectedDesa = null;
+
+      desaList=[];
+
+    });
+
+
+    getDesa(data['id']);
+
+  },
+),
+
+
+
+buildDropdown(
+  label: "Desa",
+  value: selectedDesa,
+  items: desaList,
+  onChanged: (value){
+
+    setState((){
+
+      selectedDesa=value;
+
+    });
+
+  },
+),
+
+
+
+Row(
+ children:[
+  Expanded(
+   child: buildInput(
+    label:"RT",
+    controller:rtController,
+    type:TextInputType.number
+   ),
+  ),
+
+  SizedBox(width:10),
+
+  Expanded(
+   child: buildInput(
+    label:"RW",
+    controller:rwController,
+    type:TextInputType.number
+   ),
+  ),
+ ]
+),
+
                     buildInput(
                       label: "No HP",
                       controller: noHpController,

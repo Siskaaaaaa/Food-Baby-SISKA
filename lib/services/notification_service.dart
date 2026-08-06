@@ -3,97 +3,85 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
-  static final FlutterLocalNotificationsPlugin notifications =
+  static final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
-  /// Inisialisasi
-static Future<void> init() async {
+static Future<void> requestPermission() async {
+  final androidImplementation =
+      flutterLocalNotificationsPlugin
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>();
+  await androidImplementation?.requestNotificationsPermission();
+}
+
+static Future<void> testNotification() async {
+  await flutterLocalNotificationsPlugin.show(
+    999,
+    "TEST",
+    "Notifikasi berhasil",
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'jadwal_channel',
+        'Jadwal MPASI',
+        channelDescription: 'Pengingat jadwal MPASI',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+    ),
+  );
+}
+
+static Future initialize() async {
+  const AndroidInitializationSettings android =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings settings =
+      InitializationSettings(android: android);
+
+  await flutterLocalNotificationsPlugin.initialize(settings);
+
   tz.initializeTimeZones();
   tz.setLocalLocation(tz.getLocation('Asia/Jakarta'));
 
-  const AndroidInitializationSettings androidSettings =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
+  await requestPermission();
+}
 
-  const InitializationSettings settings = InitializationSettings(
-    android: androidSettings,
+static Future scheduleNotification({
+  required int id,
+  required String title,
+  required String body,
+  required DateTime dateTime,
+}) async {
+
+  print("Sekarang : ${DateTime.now()}");
+  print("Jadwal   : $dateTime");
+
+  final tzDate = tz.TZDateTime.from(dateTime, tz.local);
+
+  print("TZ Jadwal: $tzDate");
+
+  await flutterLocalNotificationsPlugin.zonedSchedule(
+    id,
+    title,
+    body,
+    tzDate,
+    const NotificationDetails(
+      android: AndroidNotificationDetails(
+        'jadwal_channel',
+        'Jadwal MPASI',
+        channelDescription: 'Pengingat jadwal MPASI',
+        importance: Importance.max,
+        priority: Priority.high,
+      ),
+    ),
+    androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+    uiLocalNotificationDateInterpretation:
+        UILocalNotificationDateInterpretation.absoluteTime,
   );
 
-  await notifications.initialize(settings);
-
-  await notifications
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.requestNotificationsPermission();
-
-  await notifications
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.requestExactAlarmsPermission();
+  print("Schedule berhasil");
 }
-  /// Menjadwalkan notifikasi
-  static Future<void> scheduleNotification({
-    required int id,
-    required String title,
-    required String body,
-    required DateTime dateTime,
-  }) async {
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-      'jadwal_channel',
-      'Jadwal',
-      channelDescription: 'Notifikasi Jadwal',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    const NotificationDetails details =
-        NotificationDetails(android: androidDetails);
-
-    await notifications.zonedSchedule(
-      id,
-      title,
-      body,
-      tz.TZDateTime.from(dateTime, tz.local),
-      details,
-      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-    );
-  }
-
-  /// Notifikasi langsung
-  static Future<void> showNotification({
-    required int id,
-    required String title,
-    required String body,
-  }) async {
-    const AndroidNotificationDetails androidDetails =
-        AndroidNotificationDetails(
-      'jadwal_channel',
-      'Jadwal',
-      channelDescription: 'Notifikasi Jadwal',
-      importance: Importance.max,
-      priority: Priority.high,
-    );
-
-    const NotificationDetails details =
-        NotificationDetails(android: androidDetails);
-
-    await notifications.show(
-      id,
-      title,
-      body,
-      details,
-    );
-  }
-
-  /// Hapus satu notifikasi
-  static Future<void> cancel(int id) async {
-    await notifications.cancel(id);
-  }
-
-  /// Hapus semua notifikasi
-  static Future<void> cancelAll() async {
-    await notifications.cancelAll();
+  static Future cancelNotification(int id) async {
+    await flutterLocalNotificationsPlugin.cancel(id);
   }
 }
