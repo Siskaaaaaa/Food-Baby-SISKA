@@ -408,6 +408,7 @@ class _RiwayatMPASIState extends State<RiwayatMPASI> {
                                                   nutrisi: item["nutrisi"] ?? "",
                                                   tekstur: item["tekstur"] ?? "",
                                                   porsi: item["porsi"] ?? "",
+                                                  url: item['Url'] ?? '',
                                                 ),
                                               ),
                                             );

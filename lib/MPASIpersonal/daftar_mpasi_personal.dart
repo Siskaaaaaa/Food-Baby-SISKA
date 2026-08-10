@@ -292,6 +292,7 @@ class DaftarMPASIPersonal extends StatelessWidget {
                   porsi: mpasiData['porsi'] is double
                     ? mpasiData['porsi'].toInt().toString()
                     : mpasiData['porsi']?.toString() ?? '',
+                  url: mpasiData['Url'] ?? '',
                 ),
               ),
             );

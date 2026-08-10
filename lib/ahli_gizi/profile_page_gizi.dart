@@ -453,50 +453,52 @@ const SizedBox(height: 12),
 
                         const SizedBox(width: 12),
 
+                        
+
                         // ================= ANAK =================
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-  color: Colors.white,
-  borderRadius: BorderRadius.circular(16),
-  border: Border.all(
-    color: Colors.grey.shade300,
-  ),
-  boxShadow: [
-    const BoxShadow(
-      color: Colors.black12,
-      blurRadius: 5,
-      offset: Offset(0, 2),
-    ),
-  ],
-),
-child: Column(
-  children: [
-    const Icon(
-      Icons.child_care,
-      color: Colors.green,
-      size: 28,
-    ),
-    const SizedBox(height: 8),
-    const Text(
-      "Anak",
-      style: TextStyle(
-        color: Colors.green,
-        fontWeight: FontWeight.bold,
-        fontSize: 14,
-      ),
-    ),
-    const SizedBox(height: 5),
-    Text(
-      "$totalBayi Anak",
-      style: const TextStyle(
-        color: Colors.grey,
-        fontSize: 12,
-      ),
-    ),
-  ],
-),
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: Colors.grey.shade300,
+                              ),
+                              boxShadow: [
+                                const BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 5,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                const Icon(
+                                  Icons.child_care,
+                                  color: Colors.green,
+                                  size: 28,
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  "Anak",
+                                  style: TextStyle(
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  "$totalBayi Anak",
+                                  style: const TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -587,6 +589,11 @@ const SizedBox(height: 10),
                       Icons.calendar_month,
                       "Bergabung",
                       user?['created_at']?.toString(),
+                    ),
+                    _buildInfoTile(
+                      Icons.badge_rounded,
+                      "Nomor STR",
+                      user?['str_number']?.toString(), // Sesuaikan key database backend Anda (misal: 'str_number' atau 'str')
                     ),
                   ],
                 ),

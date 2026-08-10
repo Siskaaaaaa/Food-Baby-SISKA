@@ -6,7 +6,7 @@ import 'package:rekomendasimpasi/ahli_gizi/Tampilan_artikel.dart';
 import 'dart:io';
 
 class ApiService {
-  static const String baseUrl = "http://192.168.110.27:5000";
+  static const String baseUrl = "http://192.168.110.26:5000";
   //https://dev.freelancee.my.id
   // ================= AUTH =================
   static const String login = "$baseUrl/api/login";
@@ -523,13 +523,34 @@ static Future<List<Map<String, dynamic>>> getRekapBahan(int userId) async {
 }
 
 static Future<bool> deleteRekapBahan(int id) async {
-  final response = await http.delete(
-    Uri.parse("$baseUrl/delete_rekap_bahan/$id"),
-  );
+  try {
+    final url = Uri.parse(
+      "$baseUrl/delete-rekap-mpasi/$id",
+    );
 
-  if (response.statusCode == 200) {
-    return true;
-  } else {
+    print("=================================");
+    print("DELETE REKAP MPASI");
+    print("ID = $id");
+    print("URL = $url");
+
+    final response = await http.delete(
+      url,
+      headers: {
+        "Accept": "application/json",
+      },
+    );
+
+    print("STATUS CODE = ${response.statusCode}");
+    print("RESPONSE = ${response.body}");
+    print("=================================");
+
+    if (response.statusCode == 200) {
+      return true;
+    }
+
+    return false;
+  } catch (e) {
+    print("ERROR DELETE REKAP MPASI = $e");
     return false;
   }
 }
@@ -537,8 +558,118 @@ static const String updateDataAhliGizi =
     "$baseUrl/update_data_ahli_gizi";
 
 
+//ADMIN
+static Future<List<Map<String, dynamic>>> getUsersByRole(
+  String role,
+) async {
+  final response = await http.get(
+    Uri.parse('$baseUrl/api/users/$role'),
+  );
+
+  print('GET USERS BY ROLE');
+  print('ROLE: $role');
+  print('STATUS: ${response.statusCode}');
+  print('RESPONSE: ${response.body}');
+
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+
+    if (data['status'] == 'success') {
+      final List<dynamic> users = data['data'] ?? [];
+
+      return users
+          .map<Map<String, dynamic>>(
+            (user) => Map<String, dynamic>.from(user),
+          )
+          .toList();
+    }
+
+    throw Exception(
+      data['message'] ?? 'Gagal mengambil data pengguna',
+    );
+  }
+
+  throw Exception(
+    'Gagal mengambil data pengguna. '
+    'Status: ${response.statusCode}',
+  );
+}
 
 
+static Future<List<dynamic>> getAllUsers() async {
+  try {
+    final response = await http.get(Uri.parse('$baseUrl/api/users/all'));
     
+    if (response.statusCode == 200) {
+      final decoded = json.decode(response.body);
+      return decoded['data'] ?? [];
+    }
+    return [];
+  } catch (e) {
+    print("ERROR GET ALL USERS: $e");
+    return [];
+  }
+}
+
+static Future<Map<String, dynamic>> getStatistikAdmin() async {
+  final response = await http.get(
+    Uri.parse('$baseUrl/api/admin/statistik'),
+  );
+
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+
+    if (data['success'] == true) {
+      return Map<String, dynamic>.from(data);
+    }
+
+    throw Exception(
+      data['message'] ?? 'Gagal mengambil statistik admin',
+    );
+  }
+
+  throw Exception(
+    'Gagal mengambil statistik admin. '
+    'Status: ${response.statusCode}',
+  );
+}
+// ============================================================
+// MONITORING BAYI ADMIN
+// ============================================================
+
+static Future<List<dynamic>> getMonitoringBayiAdmin() async {
+  try {
+    final response = await http.get(
+      Uri.parse('$baseUrl/api/admin/monitoring-bayi'),
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    );
+
+    print('STATUS MONITORING BAYI: ${response.statusCode}');
+    print('RESPONSE MONITORING BAYI: ${response.body}');
+
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body);
+
+      if (decoded['success'] == true) {
+        return decoded['data'] ?? [];
+      } else {
+        throw Exception(
+          decoded['message'] ?? 'Gagal mengambil data monitoring',
+        );
+      }
+    } else {
+      throw Exception(
+        'Server error: ${response.statusCode}',
+      );
+    }
+  } catch (e) {
+    print('ERROR MONITORING BAYI: $e');
+    rethrow;
+  }
+}
+
+
 
 }

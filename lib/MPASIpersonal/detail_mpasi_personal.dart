@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'riwayat_mpasi.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class DetailMPASIPersonal extends StatelessWidget {
   final String title;
@@ -12,6 +13,7 @@ class DetailMPASIPersonal extends StatelessWidget {
   final String nutrisi;
   final String tekstur;
   final String porsi;
+  final String url;
 
   const DetailMPASIPersonal({
     super.key,
@@ -23,6 +25,7 @@ class DetailMPASIPersonal extends StatelessWidget {
     required this.nutrisi,
     required this.tekstur,
     required this.porsi,
+    required this.url,
   });
 
   @override
@@ -167,6 +170,9 @@ Container(
               
               // ================= SECTIONS =================
               _buildBahanSection(context, bahan),
+              const SizedBox(height: 12),
+
+              _buildUrlSection(context, url),
               const SizedBox(height: 12),
 
               _buildCaraMasakSection(caraMasak),
@@ -510,6 +516,174 @@ Widget _buildCaraMasakSection(String caraMasak) {
             ),
           );
         }),
+      ],
+    ),
+  );
+}
+
+Widget _buildUrlSection(BuildContext context, String url) {
+  if (url.trim().isEmpty) {
+    return const SizedBox.shrink();
+  }
+
+  String cleanUrl = url.trim();
+
+  // Mengambil URL asli dari format Markdown:
+  // [https://youtu.be/xxxxx](https://youtu.be/xxxxx)
+  final markdownMatch = RegExp(
+    r'\]\((https?://[^)]+)\)',
+  ).firstMatch(cleanUrl);
+
+  if (markdownMatch != null) {
+    cleanUrl = markdownMatch.group(1)!;
+  } else {
+    // Jika bukan format Markdown, ambil URL langsung
+    final urlMatch = RegExp(
+      r'https?://[^\s\])]+',
+    ).firstMatch(cleanUrl);
+
+    if (urlMatch != null) {
+      cleanUrl = urlMatch.group(0)!;
+    }
+  }
+
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: const Color(0xFFF1F1F1),
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.grey.withOpacity(0.04),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFEBEE),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.play_circle_fill_rounded,
+                color: Color(0xFFE53935),
+                size: 20,
+              ),
+            ),
+
+            const SizedBox(width: 10),
+
+            const Expanded(
+              child: Text(
+                "Video Resep",
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF2D3142),
+                ),
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 12),
+
+        InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () async {
+            final uri = Uri.tryParse(cleanUrl);
+
+            if (uri == null ||
+                !uri.hasScheme ||
+                !uri.hasAuthority) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("URL video tidak valid"),
+                ),
+              );
+              return;
+            }
+
+            try {
+              final launched = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+
+              if (!launched && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Tidak dapat membuka video"),
+                  ),
+                );
+              }
+            } catch (e) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      "Terjadi kesalahan saat membuka video",
+                    ),
+                  ),
+                );
+              }
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 13,
+            ),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF5F5),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFFFFCDD2),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.link_rounded,
+                  color: Color(0xFFE53935),
+                  size: 20,
+                ),
+
+                const SizedBox(width: 10),
+
+const Expanded(
+  child: Text(
+    "Tonton Video Resep",
+    style: TextStyle(
+      fontSize: 13,
+      color: Color(0xFFE53935),
+      fontWeight: FontWeight.w700,
+    ),
+  ),
+),
+                const SizedBox(width: 8),
+
+                const Icon(
+                  Icons.open_in_new_rounded,
+                  color: Color(0xFFE53935),
+                  size: 18,
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     ),
   );

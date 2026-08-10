@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:rekomendasimpasi/Admin/admin_dashboard_page.dart';
 import 'package:rekomendasimpasi/Login&Register/forgot_password_page.dart';
 import 'package:rekomendasimpasi/ahli_gizi/home_nutritionist_page.dart';
 import 'package:rekomendasimpasi/services/api_service.dart';
@@ -85,22 +86,25 @@ Future<void> googleLogin() async {
 
       if (!mounted) return;
 
-      if (role == "orang_tua") {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const HomePage(),
-          ),
-        );
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const HomeNutritionistPage(),
-          ),
-        );
-      }
-
+    if (role == "orang_tua") {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomePage()),
+      );
+    } else if (role == "nutritionist") {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeNutritionistPage()),
+      );
+    } else if (role == "admin") {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const AdminDashboardPage()),
+      );
+    } else {
+      showMessage("Role tidak dikenali");
+    }
+    
     } else {
       showMessage(data["message"]);
     }
@@ -282,9 +286,17 @@ void showMessage(String message) {
             MaterialPageRoute(builder: (_) => const HomeNutritionistPage()),
           );
         } 
+
+        else if (role == 'admin') { // <-- TAMBAHKAN INI UNTUK ADMIN
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const AdminDashboardPage()), // Pastikan file halaman admin sudah di-import
+          );
+        } 
         else {
           showMessage("Role tidak dikenali");
         }
+        
 
       } else {
         showMessage(data['message'] ?? "Login gagal");
