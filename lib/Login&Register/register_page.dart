@@ -26,7 +26,6 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController konfirmasiPasswordController = TextEditingController();
-  final TextEditingController tempatKerjaController = TextEditingController();
 
   @override
   void dispose() {
@@ -34,7 +33,6 @@ class _RegisterPageState extends State<RegisterPage> {
     emailController.dispose();
     passwordController.dispose();
     konfirmasiPasswordController.dispose();
-    tempatKerjaController.dispose();
     super.dispose();
   }
 
@@ -53,13 +51,6 @@ class _RegisterPageState extends State<RegisterPage> {
     if (passwordController.text != konfirmasiPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Kata sandi tidak sama')),
-      );
-      return;
-    }
-
-    if (role == 'nutritionist' && tempatKerjaController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Tempat kerja wajib diisi')),
       );
       return;
     }
@@ -84,7 +75,6 @@ class _RegisterPageState extends State<RegisterPage> {
             'password': passwordController.text.trim(),
             'role': role,
             // Pastikan key ini 'workplace' karena di Flask kita memanggil data.get('workplace')
-            'workplace': role == 'nutritionist' ? tempatKerjaController.text.trim() : '',
           }),
         );
 
@@ -307,16 +297,6 @@ class _RegisterPageState extends State<RegisterPage> {
                       },
                     ),
 
-                    // INPUT KHUSUS AHLI GIZI (Dinamis dengan Animasi Fade Sederhana jika memungkinkan)
-                    if (role == 'nutritionist') ...[
-                      const SizedBox(height: 16),
-                      _buildInputField(
-                        controller: tempatKerjaController,
-                        hintText: "Tempat Kerja / Instansi",
-                        icon: Icons.local_hospital_outlined,
-                      ),
-                    ],
-                    const SizedBox(height: 16),
 
                     // CHECKBOX PRIVASI
                     Row(

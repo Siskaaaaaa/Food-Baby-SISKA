@@ -33,10 +33,6 @@ class _DataUserPageState extends State<DataUserPage> {
     _loadUsers();
   }
 
-  // ============================================================
-  // LOAD DATA
-  // ============================================================
-
   void _loadUsers() {
     _futureUsers = ApiService.getUsersByRole(widget.role);
   }
@@ -369,6 +365,260 @@ class _DataUserPageState extends State<DataUserPage> {
     );
   }
 
+// ============================================================
+// DAFTAR ORANG TUA PER PUSKESMAS
+// ============================================================
+
+void _showOrangTuaPuskesmas(
+  BuildContext context,
+  String puskesmas,
+  List<Map<String, dynamic>> users,
+) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      return DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        minChildSize: 0.4,
+        maxChildSize: 0.95,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFFF8FAFC),
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 12),
+
+                // HANDLE
+                Container(
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+
+                const SizedBox(height: 18),
+
+                // HEADER
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: _lightColor,
+                          borderRadius:
+                              BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.local_hospital_rounded,
+                          color: _primaryColor,
+                        ),
+                      ),
+
+                      const SizedBox(width: 12),
+
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment:
+                              CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              puskesmas,
+                              maxLines: 2,
+                              overflow:
+                                  TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF1E293B),
+                              ),
+                            ),
+
+                            const SizedBox(height: 3),
+
+                            Text(
+                              '${users.length} Orang Tua',
+                              style: TextStyle(
+                                color: Colors.grey.shade600,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                const Divider(height: 1),
+
+                // DAFTAR ORANG TUA
+                Expanded(
+                  child: ListView.builder(
+                    controller: scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: users.length,
+                    itemBuilder: (context, index) {
+                      final user = users[index];
+
+                      return Container(
+                        margin:
+                            const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                              BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black
+                                  .withOpacity(0.04),
+                              blurRadius: 10,
+                              offset:
+                                  const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius:
+                                BorderRadius.circular(16),
+                            onTap: () {
+                              Navigator.pop(context);
+
+                              _showUserDetail(
+                                this.context,
+                                user,
+                              );
+                            },
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.all(14),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 25,
+                                    backgroundColor:
+                                        _lightColor,
+                                    child: Text(
+                                      _getInitial(
+                                        user['name'],
+                                      ),
+                                      style: TextStyle(
+                                        color:
+                                            _primaryColor,
+                                        fontWeight:
+                                            FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
+                                  ),
+
+                                  const SizedBox(width: 14),
+
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment
+                                              .start,
+                                      children: [
+                                        Text(
+                                          user['name'] ??
+                                              'Tanpa Nama',
+                                          maxLines: 1,
+                                          overflow:
+                                              TextOverflow
+                                                  .ellipsis,
+                                          style:
+                                              const TextStyle(
+                                            fontWeight:
+                                                FontWeight.bold,
+                                            fontSize: 14,
+                                            color: Color(
+                                              0xFF1E293B,
+                                            ),
+                                          ),
+                                        ),
+
+                                        const SizedBox(
+                                          height: 4,
+                                        ),
+
+                                        Text(
+                                          user['email'] ?? '-',
+                                          maxLines: 1,
+                                          overflow:
+                                              TextOverflow
+                                                  .ellipsis,
+                                          style: TextStyle(
+                                            color: Colors
+                                                .grey
+                                                .shade600,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+
+                                        const SizedBox(
+                                          height: 6,
+                                        ),
+
+                                        Text(
+                                          '👶 ${user['nama_anak'] ?? '-'}',
+                                          maxLines: 1,
+                                          overflow:
+                                              TextOverflow
+                                                  .ellipsis,
+                                          style: TextStyle(
+                                            color:
+                                                _primaryColor,
+                                            fontSize: 11.5,
+                                            fontWeight:
+                                                FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+
+                                  Icon(
+                                    Icons
+                                        .arrow_forward_ios_rounded,
+                                    size: 14,
+                                    color:
+                                        Colors.grey.shade400,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
   // ============================================================
   // BUILD
   // ============================================================
@@ -565,212 +815,281 @@ class _DataUserPageState extends State<DataUserPage> {
               );
             }
 
-            // DATA BERHASIL
-            final users = snapshot.data!;
 
-            return ListView.builder(
-              physics:
-                  const AlwaysScrollableScrollPhysics(),
+              // ========================================================
+// DATA BERHASIL
+// ========================================================
+
+final users = snapshot.data!;
+
+// ========================================================
+// HALAMAN ORANG TUA
+// TAMPILKAN BERDASARKAN PUSKESMAS
+// ========================================================
+
+if (widget.role == 'orang_tua') {
+  final Map<String, List<Map<String, dynamic>>>
+      groupedPuskesmas = {};
+
+  for (final user in users) {
+    final puskesmas =
+        user['puskesmas']?.toString().trim() ?? '';
+
+    final namaPuskesmas = puskesmas.isEmpty
+        ? 'Puskesmas Tidak Diketahui'
+        : puskesmas;
+
+    groupedPuskesmas
+        .putIfAbsent(namaPuskesmas, () => [])
+        .add(user);
+  }
+
+  return ListView(
+    physics: const AlwaysScrollableScrollPhysics(),
+    padding: const EdgeInsets.all(16),
+    children: groupedPuskesmas.entries.map((entry) {
+      final puskesmas = entry.key;
+      final usersPuskesmas = entry.value;
+
+      return Container(
+        margin: const EdgeInsets.only(bottom: 14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () {
+              _showOrangTuaPuskesmas(
+                context,
+                puskesmas,
+                usersPuskesmas,
+              );
+            },
+            child: Padding(
               padding: const EdgeInsets.all(16),
-              itemCount: users.length,
-
-              itemBuilder: (context, index) {
-                final user = users[index];
-
-                return Container(
-                  margin:
-                      const EdgeInsets.only(bottom: 14),
-
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius:
-                        BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            Colors.black.withOpacity(
-                          0.04,
-                        ),
-                        blurRadius: 12,
-                        offset:
-                            const Offset(0, 4),
-                      ),
-                    ],
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: _lightColor,
+                      borderRadius:
+                          BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.local_hospital_rounded,
+                      color: _primaryColor,
+                      size: 26,
+                    ),
                   ),
 
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius:
-                        BorderRadius.circular(16),
+                  const SizedBox(width: 16),
 
-                    child: InkWell(
-                      borderRadius:
-                          BorderRadius.circular(16),
-
-                      onTap: () =>
-                          _showUserDetail(
-                        context,
-                        user,
-                      ),
-
-                      child: Padding(
-                        padding:
-                            const EdgeInsets.all(16),
-
-                        child: Row(
-                          children: [
-                            // AVATAR
-                            Container(
-                              decoration:
-                                  BoxDecoration(
-                                shape:
-                                    BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        _primaryColor
-                                            .withOpacity(
-                                      0.15,
-                                    ),
-                                    blurRadius: 8,
-                                    offset:
-                                        const Offset(
-                                      0,
-                                      3,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              child: CircleAvatar(
-                                radius: 26,
-                                backgroundColor:
-                                    _lightColor,
-
-                                child: Text(
-                                  _getInitial(
-                                    user['name'],
-                                  ),
-                                  style: TextStyle(
-                                    color:
-                                        _primaryColor,
-                                    fontWeight:
-                                        FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const SizedBox(width: 16),
-
-                            // USER INFO
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment
-                                        .start,
-                                children: [
-                                  Text(
-                                    user['name'] ??
-                                        'Tanpa Nama',
-                                    maxLines: 1,
-                                    overflow:
-                                        TextOverflow
-                                            .ellipsis,
-                                    style:
-                                        const TextStyle(
-                                      fontWeight:
-                                          FontWeight
-                                              .bold,
-                                      fontSize: 15,
-                                      color: Color(
-                                        0xFF1E293B,
-                                      ),
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                    height: 3,
-                                  ),
-
-                                  Text(
-                                    user['email'] ??
-                                        '-',
-                                    maxLines: 1,
-                                    overflow:
-                                        TextOverflow
-                                            .ellipsis,
-                                    style: TextStyle(
-                                      color: Colors
-                                          .grey
-                                          .shade500,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                    height: 8,
-                                  ),
-
-                                  Container(
-                                    padding:
-                                        const EdgeInsets
-                                            .symmetric(
-                                      horizontal: 10,
-                                      vertical: 5,
-                                    ),
-                                    decoration:
-                                        BoxDecoration(
-                                      color:
-                                          _lightColor,
-                                      borderRadius:
-                                          BorderRadius
-                                              .circular(
-                                        6,
-                                      ),
-                                    ),
-
-                                    child: Text(
-                                      widget.role ==
-                                              'nutritionist'
-                                          ? '💼 ${user['tempat_kerja'] ?? '-'}'
-                                          : '👶 ${user['nama_anak'] ?? '-'}',
-                                      maxLines: 1,
-                                      overflow:
-                                          TextOverflow
-                                              .ellipsis,
-                                      style: TextStyle(
-                                        color:
-                                            _primaryColor,
-                                        fontSize: 11.5,
-                                        fontWeight:
-                                            FontWeight
-                                                .w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            const SizedBox(width: 8),
-
-                            Icon(
-                              Icons
-                                  .arrow_forward_ios_rounded,
-                              size: 14,
-                              color:
-                                  Colors.grey.shade400,
-                            ),
-                          ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          puskesmas,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: Color(0xFF1E293B),
+                          ),
                         ),
+
+                        const SizedBox(height: 5),
+
+                        Text(
+                          '${usersPuskesmas.length} Orang Tua',
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 15,
+                    color: Colors.grey.shade400,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }).toList(),
+  );
+}
+
+// ========================================================
+// HALAMAN AHLI GIZI
+// TAMPILKAN LANGSUNG DAFTAR AHLI GIZI
+// ========================================================
+
+return ListView.builder(
+  physics: const AlwaysScrollableScrollPhysics(),
+  padding: const EdgeInsets.all(16),
+  itemCount: users.length,
+  itemBuilder: (context, index) {
+    final user = users[index];
+
+    final nama = user['name']?.toString().trim();
+    final tempatKerja =
+        user['tempat_kerja']?.toString().trim();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            _showUserDetail(
+              context,
+              user,
+            );
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                // FOTO / INISIAL
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [
+                        _gradientStart,
+                        _gradientEnd,
+                      ],
+                    ),
+                  ),
+                  child: CircleAvatar(
+                    radius: 27,
+                    backgroundColor: Colors.white,
+                    child: Text(
+                      _getInitial(nama),
+                      style: TextStyle(
+                        color: _primaryColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 19,
                       ),
                     ),
                   ),
-                );
-              },
-            );
+                ),
+
+                const SizedBox(width: 14),
+
+                // DATA AHLI GIZI
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        nama?.isNotEmpty == true
+                            ? nama!
+                            : 'Tanpa Nama',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 15,
+                          color: Color(0xFF1E293B),
+                        ),
+                      ),
+
+                      const SizedBox(height: 5),
+
+                      Text(
+                        user['email'] ?? '-',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 12,
+                        ),
+                      ),
+
+                      const SizedBox(height: 7),
+
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.local_hospital_rounded,
+                            size: 15,
+                            color: _primaryColor,
+                          ),
+
+                          const SizedBox(width: 5),
+
+                          Expanded(
+                            child: Text(
+                              tempatKerja?.isNotEmpty == true
+                                  ? tempatKerja!
+                                  : 'Puskesmas Tidak Diketahui',
+                              maxLines: 1,
+                              overflow:
+                                  TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: _primaryColor,
+                                fontSize: 12,
+                                fontWeight:
+                                    FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                Icon(
+                  Icons.arrow_forward_ios_rounded,
+                  size: 15,
+                  color: Colors.grey.shade400,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  },
+);
           },
         ),
       ),
