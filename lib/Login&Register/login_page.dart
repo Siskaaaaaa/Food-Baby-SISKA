@@ -26,6 +26,7 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+
   // ============================================================
   // VARIABLE
   // ============================================================
@@ -60,22 +61,22 @@ class _LoginPageState extends State<LoginPage> {
   // ============================================================
 
   Future<void> googleLogin() async {
+
     try {
+
       if (mounted) {
         setState(() {
           isLoading = true;
         });
       }
 
-      // Logout Google sebelumnya
       await _googleSignIn.signOut();
 
-      // Login Google
       final GoogleSignInAccount? account =
           await _googleSignIn.signIn();
 
-      // User membatalkan login
       if (account == null) {
+
         if (mounted) {
           setState(() {
             isLoading = false;
@@ -112,6 +113,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (response.statusCode == 200 &&
           data['status'] == true) {
+
         final user = data['user'];
 
         final int userId = user['id'];
@@ -128,16 +130,17 @@ class _LoginPageState extends State<LoginPage> {
         final String? verificationStatus =
             user['verification_status']?.toString();
 
+        final String? loginStatus =
+            data['login_status']?.toString();
+
         print("=================================");
         print("GOOGLE LOGIN BERHASIL");
         print("USER ID : $userId");
         print("NAME : $name");
         print("EMAIL : $email");
         print("ROLE : $role");
-        print(
-          "VERIFICATION STATUS : "
-          "$verificationStatus",
-        );
+        print("LOGIN STATUS : $loginStatus");
+        print("VERIFICATION STATUS : $verificationStatus");
         print("=================================");
 
         // ======================================================
@@ -172,14 +175,39 @@ class _LoginPageState extends State<LoginPage> {
           role,
         );
 
-        // Simpan status verifikasi
+        // ======================================================
+        // SIMPAN LOGIN STATUS
+        // ======================================================
+
+        if (loginStatus != null &&
+            loginStatus.isNotEmpty) {
+
+          await prefs.setString(
+            'login_status',
+            loginStatus,
+          );
+
+        } else {
+
+          await prefs.remove(
+            'login_status',
+          );
+        }
+
+        // ======================================================
+        // SIMPAN VERIFICATION STATUS
+        // ======================================================
+
         if (verificationStatus != null &&
             verificationStatus.isNotEmpty) {
+
           await prefs.setString(
             'verification_status',
             verificationStatus,
           );
+
         } else {
+
           await prefs.remove(
             'verification_status',
           );
@@ -188,30 +216,39 @@ class _LoginPageState extends State<LoginPage> {
         if (!mounted) return;
 
         // ======================================================
-        // REDIRECT SESUAI ROLE
+        // REDIRECT
         // ======================================================
 
         await _redirectByRole(
           role: role,
+          loginStatus: loginStatus,
           verificationStatus: verificationStatus,
         );
+
       } else {
+
         showMessage(
           data['message']?.toString() ??
               'Login dengan Google gagal',
         );
       }
+
     } catch (e) {
+
       print("ERROR GOOGLE LOGIN: $e");
 
       showMessage(
         "Terjadi kesalahan saat login Google:\n$e",
       );
+
     } finally {
+
       if (mounted) {
+
         setState(() {
           isLoading = false;
         });
+
       }
     }
   }
@@ -221,6 +258,7 @@ class _LoginPageState extends State<LoginPage> {
   // ============================================================
 
   Future<void> login() async {
+
     final String email =
         emailController.text.trim();
 
@@ -232,6 +270,7 @@ class _LoginPageState extends State<LoginPage> {
     // ==========================================================
 
     if (email.isEmpty || password.isEmpty) {
+
       showMessage(
         "Email dan kata sandi harus diisi",
       );
@@ -240,14 +279,17 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     if (mounted) {
+
       setState(() {
         isLoading = true;
       });
+
     }
 
     try {
+
       // ========================================================
-      // REQUEST LOGIN KE BACKEND
+      // REQUEST LOGIN
       // ========================================================
 
       final Uri url =
@@ -267,6 +309,8 @@ class _LoginPageState extends State<LoginPage> {
       print("=================================");
       print("LOGIN RESPONSE:");
       print(response.body);
+      print("STATUS CODE:");
+      print(response.statusCode);
       print("=================================");
 
       final data = jsonDecode(response.body);
@@ -277,10 +321,11 @@ class _LoginPageState extends State<LoginPage> {
 
       if (response.statusCode == 200 &&
           data['status'] == true) {
+
         final user = data['user'];
 
         // ======================================================
-        // AMBIL DATA USER
+        // DATA USER
         // ======================================================
 
         final int userId =
@@ -296,7 +341,14 @@ class _LoginPageState extends State<LoginPage> {
             user['role']?.toString() ?? '';
 
         // ======================================================
-        // AMBIL STATUS VERIFIKASI
+        // LOGIN STATUS
+        // ======================================================
+
+        final String? loginStatus =
+            data['login_status']?.toString();
+
+        // ======================================================
+        // VERIFICATION STATUS
         // ======================================================
 
         final String? verificationStatus =
@@ -308,10 +360,8 @@ class _LoginPageState extends State<LoginPage> {
         print("NAMA : $name");
         print("EMAIL : $emailUser");
         print("ROLE : $role");
-        print(
-          "VERIFICATION STATUS : "
-          "$verificationStatus",
-        );
+        print("LOGIN STATUS : $loginStatus");
+        print("VERIFICATION STATUS : $verificationStatus");
         print("=================================");
 
         // ======================================================
@@ -342,26 +392,49 @@ class _LoginPageState extends State<LoginPage> {
         );
 
         // ======================================================
-        // SIMPAN STATUS VERIFIKASI
+        // SIMPAN LOGIN STATUS
+        // ======================================================
+
+        if (loginStatus != null &&
+            loginStatus.isNotEmpty) {
+
+          await prefs.setString(
+            'login_status',
+            loginStatus,
+          );
+
+        } else {
+
+          await prefs.remove(
+            'login_status',
+          );
+        }
+
+        // ======================================================
+        // SIMPAN VERIFICATION STATUS
         // ======================================================
 
         if (verificationStatus != null &&
             verificationStatus.isNotEmpty) {
+
           await prefs.setString(
             'verification_status',
             verificationStatus,
           );
+
         } else {
+
           await prefs.remove(
             'verification_status',
           );
         }
 
         // ======================================================
-        // TOKEN JIKA BACKEND MENGIRIM
+        // TOKEN
         // ======================================================
 
         if (data['token'] != null) {
+
           await prefs.setString(
             'token',
             data['token'].toString(),
@@ -376,44 +449,67 @@ class _LoginPageState extends State<LoginPage> {
 
         await _redirectByRole(
           role: role,
+          loginStatus: loginStatus,
           verificationStatus: verificationStatus,
         );
+
       } else {
+
+        // ======================================================
+        // LOGIN GAGAL
+        // ======================================================
+
         showMessage(
           data['message']?.toString() ??
               "Login gagal",
         );
       }
+
     } catch (e) {
+
       print("ERROR LOGIN: $e");
 
       showMessage(
         "Terjadi kesalahan:\n$e",
       );
+
     } finally {
+
       if (mounted) {
+
         setState(() {
           isLoading = false;
         });
+
       }
     }
   }
 
   // ============================================================
-  // REDIRECT BERDASARKAN ROLE DAN VERIFICATION STATUS
+  // REDIRECT BERDASARKAN ROLE
   // ============================================================
 
   Future<void> _redirectByRole({
     required String role,
+    String? loginStatus,
     String? verificationStatus,
   }) async {
+
     if (!mounted) return;
+
+    print("=================================");
+    print("REDIRECT");
+    print("ROLE : $role");
+    print("LOGIN STATUS : $loginStatus");
+    print("VERIFICATION STATUS : $verificationStatus");
+    print("=================================");
 
     // ==========================================================
     // ORANG TUA
     // ==========================================================
 
     if (role == 'orang_tua') {
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -426,37 +522,35 @@ class _LoginPageState extends State<LoginPage> {
 
     // ==========================================================
     // AHLI GIZI
-    //
-    // Mendukung role:
-    // - ahli_gizi
-    // - nutritionist
-    //
-    // Sebaiknya nanti database diseragamkan menjadi satu.
     // ==========================================================
 
     if (role == 'ahli_gizi' ||
         role == 'nutritionist') {
 
-      print(
-        "CEK STATUS AHLI GIZI: "
-        "$verificationStatus",
-      );
-
       // ========================================================
-      // BELUM MENGISI DATA
+      // 1. BELUM LENGKAP
+      // ========================================================
+      //
+      // INI HARUS DICEK PALING AWAL.
+      //
+      // Backend mengirim:
+      //
+      // login_status = incomplete
+      //
+      // Maka langsung masuk DataAhliGiziPage.
       // ========================================================
 
-      if (verificationStatus == null ||
-          verificationStatus.trim().isEmpty) {
+      if (loginStatus == 'incomplete') {
 
         print(
-          "STATUS: BELUM MELENGKAPI DATA AHLI GIZI",
+          "REDIRECT → DATA AHLI GIZI",
         );
 
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (_) => const DataAhliGiziPage(
+            builder: (_) =>
+                const DataAhliGiziPage(
               wajibLengkapi: true,
             ),
           ),
@@ -466,12 +560,38 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       // ========================================================
-      // PENDING
+      // 2. REJECTED
       // ========================================================
 
-      if (verificationStatus == 'pending') {
+      if (loginStatus == 'rejected' ||
+          verificationStatus == 'rejected') {
+
         print(
-          "STATUS: MENUNGGU VERIFIKASI",
+          "REDIRECT → DATA AHLI GIZI / REJECTED",
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) =>
+                const DataAhliGiziPage(
+              wajibLengkapi: true,
+            ),
+          ),
+        );
+
+        return;
+      }
+
+      // ========================================================
+      // 3. PENDING
+      // ========================================================
+
+      if (loginStatus == 'pending' ||
+          verificationStatus == 'pending') {
+
+        print(
+          "REDIRECT → STATUS VERIFIKASI",
         );
 
         Navigator.pushReplacement(
@@ -486,33 +606,14 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       // ========================================================
-      // REJECTED
+      // 4. APPROVED
       // ========================================================
 
-      if (verificationStatus == 'rejected') {
+      if (loginStatus == 'approved' &&
+          verificationStatus == 'approved') {
+
         print(
-          "STATUS: DATA DITOLAK",
-        );
-
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const DataAhliGiziPage(
-              wajibLengkapi: true,
-            ),
-          ),
-        );
-
-        return;
-      }
-
-      // ========================================================
-      // APPROVED
-      // ========================================================
-
-      if (verificationStatus == 'approved') {
-        print(
-          "STATUS: SUDAH DISETUJUI",
+          "REDIRECT → HOME NUTRITIONIST",
         );
 
         Navigator.pushReplacement(
@@ -527,12 +628,19 @@ class _LoginPageState extends State<LoginPage> {
       }
 
       // ========================================================
-      // STATUS TIDAK DIKENALI
+      // 5. FALLBACK
+      // ========================================================
+      //
+      // Kalau status tidak jelas dan profil belum diverifikasi,
+      // jangan langsung masuk dashboard.
       // ========================================================
 
+      print(
+        "STATUS TIDAK DIKENALI",
+      );
+
       showMessage(
-        "Status verifikasi tidak dikenali:\n"
-        "$verificationStatus",
+        "Status akun ahli gizi belum dapat ditentukan.",
       );
 
       return;
@@ -543,6 +651,7 @@ class _LoginPageState extends State<LoginPage> {
     // ==========================================================
 
     if (role == 'admin') {
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -568,6 +677,7 @@ class _LoginPageState extends State<LoginPage> {
   // ============================================================
 
   void showMessage(String message) {
+
     if (!mounted) return;
 
     showGeneralDialog(
@@ -578,20 +688,24 @@ class _LoginPageState extends State<LoginPage> {
       transitionDuration:
           const Duration(milliseconds: 300),
       pageBuilder: (_, __, ___) {
+
         return Center(
           child: Dialog(
-            backgroundColor: Colors.transparent,
+            backgroundColor:
+                Colors.transparent,
             elevation: 0,
             child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              padding:
+                  const EdgeInsets.all(24),
+              decoration:
+                  BoxDecoration(
                 color: Colors.white,
                 borderRadius:
                     BorderRadius.circular(30),
                 boxShadow: [
                   BoxShadow(
-                    color:
-                        Colors.black.withOpacity(0.15),
+                    color: Colors.black
+                        .withOpacity(0.15),
                     blurRadius: 20,
                     offset:
                         const Offset(0, 10),
@@ -602,9 +716,6 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisSize:
                     MainAxisSize.min,
                 children: [
-                  // ==================================================
-                  // ICON
-                  // ==================================================
 
                   Container(
                     width: 80,
@@ -613,10 +724,13 @@ class _LoginPageState extends State<LoginPage> {
                         const BoxDecoration(
                       color:
                           Color(0xFFE8F3FF),
-                      shape: BoxShape.circle,
+                      shape:
+                          BoxShape.circle,
                     ),
-                    child: const Icon(
-                      Icons.info_outline_rounded,
+                    child:
+                        const Icon(
+                      Icons
+                          .info_outline_rounded,
                       size: 45,
                       color:
                           Color(0xFF5383B2),
@@ -627,13 +741,10 @@ class _LoginPageState extends State<LoginPage> {
                     height: 20,
                   ),
 
-                  // ==================================================
-                  // TITLE
-                  // ==================================================
-
                   const Text(
                     "Informasi",
-                    style: TextStyle(
+                    style:
+                        TextStyle(
                       fontSize: 22,
                       fontWeight:
                           FontWeight.bold,
@@ -645,10 +756,6 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(
                     height: 12,
                   ),
-
-                  // ==================================================
-                  // MESSAGE
-                  // ==================================================
 
                   Text(
                     message,
@@ -667,10 +774,6 @@ class _LoginPageState extends State<LoginPage> {
                     height: 25,
                   ),
 
-                  // ==================================================
-                  // BUTTON
-                  // ==================================================
-
                   SizedBox(
                     width:
                         double.infinity,
@@ -687,8 +790,7 @@ class _LoginPageState extends State<LoginPage> {
                         shape:
                             RoundedRectangleBorder(
                           borderRadius:
-                              BorderRadius
-                                  .circular(
+                              BorderRadius.circular(
                             15,
                           ),
                         ),
@@ -720,13 +822,15 @@ class _LoginPageState extends State<LoginPage> {
       },
       transitionBuilder:
           (_, animation, __, child) {
+
         return ScaleTransition(
           scale: CurvedAnimation(
             parent: animation,
             curve:
                 Curves.easeOutBack,
           ),
-          child: FadeTransition(
+          child:
+              FadeTransition(
             opacity: animation,
             child: child,
           ),
@@ -741,6 +845,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Container(
         decoration:
@@ -757,15 +862,18 @@ class _LoginPageState extends State<LoginPage> {
             ],
           ),
         ),
-        child: SafeArea(
-          child: Center(
+        child:
+            SafeArea(
+          child:
+              Center(
             child:
                 SingleChildScrollView(
               padding:
                   const EdgeInsets.symmetric(
                 horizontal: 24,
               ),
-              child: Container(
+              child:
+                  Container(
                 width: 400,
                 padding:
                     const EdgeInsets.symmetric(
@@ -777,30 +885,23 @@ class _LoginPageState extends State<LoginPage> {
                   color: Colors.white
                       .withOpacity(0.95),
                   borderRadius:
-                      BorderRadius.circular(
-                    30,
-                  ),
+                      BorderRadius.circular(30),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black
-                          .withOpacity(
-                        0.08,
-                      ),
+                          .withOpacity(0.08),
                       blurRadius: 20,
                       offset:
-                          const Offset(
-                        0,
-                        10,
-                      ),
+                          const Offset(0, 10),
                     ),
                   ],
                 ),
-                child: Column(
+                child:
+                    Column(
                   mainAxisSize:
                       MainAxisSize.min,
                   crossAxisAlignment:
-                      CrossAxisAlignment
-                          .stretch,
+                      CrossAxisAlignment.stretch,
                   children: [
 
                     // ==================================================
@@ -811,19 +912,15 @@ class _LoginPageState extends State<LoginPage> {
                       child:
                           Container(
                         padding:
-                            const EdgeInsets
-                                .all(
+                            const EdgeInsets.all(
                           16,
                         ),
                         decoration:
                             const BoxDecoration(
                           color:
-                              Color(
-                            0xFFFFEAD9,
-                          ),
+                              Color(0xFFFFEAD9),
                           shape:
-                              BoxShape
-                                  .circle,
+                              BoxShape.circle,
                         ),
                         child:
                             const Icon(
@@ -831,9 +928,7 @@ class _LoginPageState extends State<LoginPage> {
                               .child_care_rounded,
                           size: 40,
                           color:
-                              Color(
-                            0xFFE89A6E,
-                          ),
+                              Color(0xFFE89A6E),
                         ),
                       ),
                     ),
@@ -856,9 +951,7 @@ class _LoginPageState extends State<LoginPage> {
                         fontWeight:
                             FontWeight.bold,
                         color:
-                            Color(
-                          0xFF2C435A,
-                        ),
+                            Color(0xFF2C435A),
                         letterSpacing:
                             0.5,
                       ),
@@ -867,10 +960,6 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(
                       height: 8,
                     ),
-
-                    // ==================================================
-                    // SUBTITLE
-                    // ==================================================
 
                     const Text(
                       "Yuk, masuk untuk mendapatkan "
@@ -903,8 +992,7 @@ class _LoginPageState extends State<LoginPage> {
                       icon:
                           Icons.email_outlined,
                       keyboardType:
-                          TextInputType
-                              .emailAddress,
+                          TextInputType.emailAddress,
                     ),
 
                     const SizedBox(
@@ -945,11 +1033,11 @@ class _LoginPageState extends State<LoginPage> {
 
                     Align(
                       alignment:
-                          Alignment
-                              .centerRight,
+                          Alignment.centerRight,
                       child:
                           TextButton(
                         onPressed: () {
+
                           Navigator.push(
                             context,
                             MaterialPageRoute(
@@ -957,6 +1045,7 @@ class _LoginPageState extends State<LoginPage> {
                                   const ForgotPasswordPage(),
                             ),
                           );
+
                         },
                         child:
                             const Text(
@@ -964,12 +1053,9 @@ class _LoginPageState extends State<LoginPage> {
                           style:
                               TextStyle(
                             color:
-                                Color(
-                              0xFF5383B2,
-                            ),
+                                Color(0xFF5383B2),
                             fontWeight:
-                                FontWeight
-                                    .w600,
+                                FontWeight.w600,
                           ),
                         ),
                       ),
@@ -988,19 +1074,14 @@ class _LoginPageState extends State<LoginPage> {
                       decoration:
                           BoxDecoration(
                         borderRadius:
-                            BorderRadius
-                                .circular(
+                            BorderRadius.circular(
                           16,
                         ),
                         gradient:
                             const LinearGradient(
                           colors: [
-                            Color(
-                              0xFF6C9DCB,
-                            ),
-                            Color(
-                              0xFF5383B2,
-                            ),
+                            Color(0xFF6C9DCB),
+                            Color(0xFF5383B2),
                           ],
                         ),
                         boxShadow: [
@@ -1008,15 +1089,10 @@ class _LoginPageState extends State<LoginPage> {
                             color:
                                 const Color(
                               0xFF6C9DCB,
-                            ).withOpacity(
-                              0.4,
-                            ),
+                            ).withOpacity(0.4),
                             blurRadius: 12,
                             offset:
-                                const Offset(
-                              0,
-                              6,
-                            ),
+                                const Offset(0, 6),
                           ),
                         ],
                       ),
@@ -1026,16 +1102,13 @@ class _LoginPageState extends State<LoginPage> {
                             ElevatedButton
                                 .styleFrom(
                           backgroundColor:
-                              Colors
-                                  .transparent,
+                              Colors.transparent,
                           shadowColor:
-                              Colors
-                                  .transparent,
+                              Colors.transparent,
                           shape:
                               RoundedRectangleBorder(
                             borderRadius:
-                                BorderRadius
-                                    .circular(
+                                BorderRadius.circular(
                               16,
                             ),
                           ),
@@ -1047,16 +1120,13 @@ class _LoginPageState extends State<LoginPage> {
                         child:
                             isLoading
                                 ? const SizedBox(
-                                    width:
-                                        24,
-                                    height:
-                                        24,
+                                    width: 24,
+                                    height: 24,
                                     child:
                                         CircularProgressIndicator(
                                       color:
                                           Colors.white,
-                                      strokeWidth:
-                                          2.5,
+                                      strokeWidth: 2.5,
                                     ),
                                   )
                                 : const Text(
@@ -1065,11 +1135,9 @@ class _LoginPageState extends State<LoginPage> {
                                         TextStyle(
                                       color:
                                           Colors.white,
-                                      fontSize:
-                                          16,
+                                      fontSize: 16,
                                       fontWeight:
-                                          FontWeight
-                                              .bold,
+                                          FontWeight.bold,
                                       letterSpacing:
                                           1,
                                     ),
@@ -1098,8 +1166,7 @@ class _LoginPageState extends State<LoginPage> {
                         icon:
                             const Icon(
                           Icons.login,
-                          color:
-                              Colors.red,
+                          color: Colors.red,
                           size: 24,
                         ),
                         label:
@@ -1109,11 +1176,9 @@ class _LoginPageState extends State<LoginPage> {
                               TextStyle(
                             fontSize: 16,
                             fontWeight:
-                                FontWeight
-                                    .bold,
+                                FontWeight.bold,
                             color:
-                                Colors
-                                    .black87,
+                                Colors.black87,
                           ),
                         ),
                         style:
@@ -1124,15 +1189,12 @@ class _LoginPageState extends State<LoginPage> {
                           side:
                               const BorderSide(
                             color:
-                                Color(
-                              0xFFE0E0E0,
-                            ),
+                                Color(0xFFE0E0E0),
                           ),
                           shape:
                               RoundedRectangleBorder(
                             borderRadius:
-                                BorderRadius
-                                    .circular(
+                                BorderRadius.circular(
                               16,
                             ),
                           ),
@@ -1150,9 +1212,9 @@ class _LoginPageState extends State<LoginPage> {
 
                     Row(
                       mainAxisAlignment:
-                          MainAxisAlignment
-                              .center,
+                          MainAxisAlignment.center,
                       children: [
+
                         const Text(
                           "Belum punya akun? ",
                           style:
@@ -1162,16 +1224,18 @@ class _LoginPageState extends State<LoginPage> {
                             fontSize: 14,
                           ),
                         ),
+
                         GestureDetector(
                           onTap: () {
+
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder:
-                                    (context) =>
-                                        const RegisterPage(),
+                                builder: (_) =>
+                                    const RegisterPage(),
                               ),
                             );
+
                           },
                           child:
                               const Text(
@@ -1179,14 +1243,10 @@ class _LoginPageState extends State<LoginPage> {
                             style:
                                 TextStyle(
                               color:
-                                  Color(
-                                0xFF5383B2,
-                              ),
+                                  Color(0xFF5383B2),
                               fontWeight:
-                                  FontWeight
-                                      .bold,
-                              fontSize:
-                                  14,
+                                  FontWeight.bold,
+                              fontSize: 14,
                             ),
                           ),
                         ),
@@ -1215,17 +1275,14 @@ class _LoginPageState extends State<LoginPage> {
     VoidCallback? onToggleVisibility,
     TextInputType? keyboardType,
   }) {
+
     return Container(
       decoration:
           BoxDecoration(
         color:
-            const Color(
-          0xFFF4F7FA,
-        ),
+            const Color(0xFFF4F7FA),
         borderRadius:
-            BorderRadius.circular(
-          16,
-        ),
+            BorderRadius.circular(16),
       ),
       child:
           TextField(
@@ -1238,9 +1295,7 @@ class _LoginPageState extends State<LoginPage> {
         style:
             const TextStyle(
           color:
-              Color(
-            0xFF2C435A,
-          ),
+              Color(0xFF2C435A),
         ),
         decoration:
             InputDecoration(
@@ -1248,9 +1303,7 @@ class _LoginPageState extends State<LoginPage> {
               Icon(
             icon,
             color:
-                const Color(
-              0xFF8DA3BB,
-            ),
+                const Color(0xFF8DA3BB),
           ),
           hintText:
               hintText,
@@ -1258,8 +1311,7 @@ class _LoginPageState extends State<LoginPage> {
               const TextStyle(
             color:
                 Colors.black38,
-            fontSize:
-                14,
+            fontSize: 14,
           ),
           suffixIcon:
               isPassword
@@ -1281,15 +1333,11 @@ class _LoginPageState extends State<LoginPage> {
                     )
                   : null,
           border:
-              InputBorder
-                  .none,
+              InputBorder.none,
           contentPadding:
-              const EdgeInsets
-                  .symmetric(
-            horizontal:
-                16,
-            vertical:
-                16,
+              const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
           ),
         ),
       ),
